@@ -2,6 +2,10 @@
 
 [← Back to Turbo](../README.md) · [Workflow guide](workflows.md) · [Prompt examples](examples.md) · [Claude Code mod](claude-code-mod.md) · [Customization](customization.md)
 
+## Platforms
+
+Turbo is developed and tested on macOS and runs on Linux. On Windows, run Claude Code or Codex inside [WSL](https://learn.microsoft.com/windows/wsl/install). Skills run POSIX shell commands and scripts, so on native Windows some of them may fail.
+
 ## Accounts and Tools
 
 - **A coding agent plan with headroom.** Pipeline workflows are context-heavy. Both editions work best with higher-tier plans, such as Claude Max or ChatGPT Pro.

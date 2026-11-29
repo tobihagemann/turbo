@@ -2,6 +2,8 @@
 
 Walk the user through setting up Turbo step by step. Use `AskUserQuestion` to confirm each step before proceeding.
 
+When Claude Code runs on native Windows rather than inside WSL, tell the user that Turbo supports Windows through WSL and that some skills may fail on native Windows. Use `AskUserQuestion` to ask whether to set up inside WSL or continue here. If they choose WSL, stop and have them start Claude Code inside WSL and run this setup there.
+
 ## Step 1: Install the Turbo Plugin
 
 When `~/.turbo/config.json` holds `claude.lastUpdateHead` or a top-level `lastUpdateHead`, Turbo is already installed as copied skills. Follow [`UPDATE.md`](UPDATE.md) instead of this step, then continue with Step 2.

@@ -2,6 +2,8 @@
 
 Walk the user through setting up the Codex edition of Turbo step by step. Ask before changing user-level configuration.
 
+When Codex runs on native Windows rather than inside WSL, tell the user that Turbo supports Windows through WSL and that some skills may fail on native Windows. Ask whether to set up inside WSL or continue here. If they choose WSL, stop and have them start Codex inside WSL and run this setup there.
+
 ## Task Tracking
 
 Turbo skills use the Codex plan tool (`update_plan`) to show a checklist as they work. If `tools.update_plan.enabled` is unset or false in `~/.codex/config.toml`, ask before merging this setting into the file:

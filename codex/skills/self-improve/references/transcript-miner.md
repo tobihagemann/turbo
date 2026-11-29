@@ -12,6 +12,9 @@ Codex writes every session to `~/.codex/sessions/<yyyy>/<mm>/<dd>/rollout-<times
 python3 - "<project root>" <<'PY'
 import glob, json, os, sys
 
+sys.stdout.reconfigure(encoding="utf-8")
+
+root = os.path.realpath(os.path.expanduser(sys.argv[1]))
 hits = []
 for path in glob.glob(os.path.expanduser("~/.codex/sessions/*/*/*/rollout-*.jsonl")):
     try:
@@ -19,9 +22,11 @@ for path in glob.glob(os.path.expanduser("~/.codex/sessions/*/*/*/rollout-*.json
             meta = json.loads(fh.readline()).get("payload", {})
     except Exception:
         continue
-    cwd = meta.get("cwd") or ""
-    root = sys.argv[1].rstrip("/")
-    if not (cwd == root or cwd.startswith(root + "/")):
+    cwd = meta.get("cwd")
+    if not cwd:
+        continue
+    resolved = os.path.realpath(os.path.expanduser(cwd))
+    if not (resolved == root or resolved.startswith(root + os.sep)):
         continue
     if meta.get("parent_thread_id") or meta.get("forked_from_id"):
         continue
@@ -69,6 +74,8 @@ Print the real user turns:
 ```bash
 python3 - "<input path>" <<'PY'
 import json, sys
+
+sys.stdout.reconfigure(encoding="utf-8")
 
 WRAPPERS = ("# Files mentioned by the user:", "# In app browser:",
             "# Context from my IDE setup:", "<in-app-browser-context")
@@ -209,7 +216,9 @@ Keep every Mining Process filter except the distinctive-phrase match. Take every
 python3 - "<project root>" "<cutoff ISO-8601, or empty>" <<'PY'
 import datetime, glob, json, os, sys
 
-root = sys.argv[1].rstrip("/")
+sys.stdout.reconfigure(encoding="utf-8")
+
+root = os.path.realpath(os.path.expanduser(sys.argv[1]))
 cutoff = 0.0
 if len(sys.argv) > 2 and sys.argv[2]:
     cutoff = datetime.datetime.fromisoformat(sys.argv[2]).timestamp()
@@ -221,8 +230,11 @@ for path in glob.glob(os.path.expanduser("~/.codex/sessions/*/*/*/rollout-*.json
             meta = json.loads(fh.readline()).get("payload", {})
     except Exception:
         continue
-    cwd = meta.get("cwd") or ""
-    if not (cwd == root or cwd.startswith(root + "/")):
+    cwd = meta.get("cwd")
+    if not cwd:
+        continue
+    resolved = os.path.realpath(os.path.expanduser(cwd))
+    if not (resolved == root or resolved.startswith(root + os.sep)):
         continue
     if meta.get("parent_thread_id") or meta.get("forked_from_id"):
         continue

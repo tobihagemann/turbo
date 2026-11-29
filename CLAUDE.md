@@ -43,4 +43,6 @@ After editing the plugin mod, run `claude plugin validate claude` and `claude pl
 
 A setting Turbo requires goes into `SETUP.md`. When the harness lets the plugin observe it, as the Claude mod observes an environment variable, the mod or the Codex `SessionStart` hook also checks it at startup and tells the user what is missing. A setting the plugin cannot observe, such as a Codex `config.toml` key, lives in `SETUP.md` alone. A retired key or setting is dropped from `SETUP.md` and left behind on existing installs.
 
+Turbo supports Windows through WSL; native Windows is best-effort. Fix a Windows defect inside the script or repo config where it occurs, such as an explicit encoding or a `.gitattributes` rule. Skills and the injected rules load in every session on every platform, so they carry no Windows-only prose. A rules file injected only on Windows waits until a Windows rule appears that no script can carry.
+
 When working inside `claude/`, also see [`claude/CLAUDE.md`](claude/CLAUDE.md) for edition-specific rules.

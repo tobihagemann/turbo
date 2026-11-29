@@ -53,6 +53,8 @@ Print the real user turns:
 python3 - "<input path>" <<'PY'
 import json, re, sys
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 NOISE = ("<command-message>", "<command-name>", "<local-command-stdout>",
          "<local-command-caveat>", "<bash-input>", "<bash-stdout>", "<bash-stderr>",
          "<system-reminder>", "<task-notification>", "Base directory for this skill:",
@@ -171,6 +173,8 @@ Keep every Mining Process filter except the distinctive-phrase match, and add on
 ```bash
 python3 - "<project root>" <<'PY'
 import glob, json, os, sys
+
+sys.stdout.reconfigure(encoding="utf-8")
 
 root = os.path.realpath(os.path.expanduser(sys.argv[1]))
 config_home = os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude")

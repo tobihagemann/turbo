@@ -33,7 +33,8 @@ def run_git(args, cwd=None):
         ['git', *args],
         cwd=cwd,
         capture_output=True,
-        text=True,
+        encoding='utf-8',
+        errors='replace',
     )
     if result.returncode != 0:
         return None
@@ -75,13 +76,13 @@ def get_commit_meta(sha, repo_root):
     lines = info.splitlines()
     if len(lines) < 3:
         return None
-    files = run_git(['show', '--name-only', '--format=', sha], cwd=repo_root) or ''
+    files = run_git(['show', '--name-only', '-z', '--format=', sha], cwd=repo_root) or ''
     return {
         'sha': lines[0],
         'timestamp': lines[1],
         'subject': lines[2],
         'body': '\n'.join(lines[3:]).strip(),
-        'files': [f for f in files.splitlines() if f],
+        'files': [f for f in files.split('\0') if f],
     }
 
 
@@ -217,7 +218,7 @@ def score_transcript(records, commit_ts, touched_files):
         msg = r.get('message') or {}
         content = msg.get('content')
         if content is not None:
-            text_blob = extract_text(content)
+            text_blob = extract_text(content).replace(os.sep, '/')
 
         # Full-path text mentions only. Basename-only matching would false-positive on common filenames
         # (e.g., index.ts, main.py) appearing across unrelated transcripts in the time window.
@@ -235,7 +236,7 @@ def score_transcript(records, commit_ts, touched_files):
                 if name not in ('Edit', 'Write', 'MultiEdit', 'NotebookEdit'):
                     continue
                 inp = part.get('input') or {}
-                fp = inp.get('file_path', '')
+                fp = inp.get('file_path', '').replace(os.sep, '/')
                 for f in touched_files:
                     # Match full equality or a proper path suffix; plain endswith would
                     # false-match (e.g., '/src/foobar.py'.endswith('bar.py') is True).

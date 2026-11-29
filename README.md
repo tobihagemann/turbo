@@ -46,6 +46,7 @@ $turbo:plan add password reset to the app
 
 What you'll need:
 
+- macOS or Linux. On Windows, use WSL.
 - A Claude Code or Codex plan with headroom. Pipeline workflows are context-heavy, so higher-tier plans work best.
 - Codex (for the Claude Code edition) or Claude Code (for the Codex edition), which `/finalize` uses for peer review. You can swap in your own review setup.
 - The [GitHub CLI](https://cli.github.com/).
@@ -103,7 +104,7 @@ You stay involved in choosing the approach and reviewing the result. Turbo works
 
 - **[Workflow guide](docs/workflows.md)** — the six stages from your side, then the plan and finalize pipelines, self-improvement, and browser testing.
 - **[Prompt examples](docs/examples.md)** — requests you can copy into your next session.
-- **[Requirements](docs/requirements.md)** — accounts, what setup changes, and the project infrastructure Turbo builds on.
+- **[Requirements](docs/requirements.md)** — platforms, accounts, what setup changes, and the project infrastructure Turbo builds on.
 - **[Claude Code mod](docs/claude-code-mod.md)** — open items above the prompt, the status line, compaction that continues on its own, and clearing that continues from a finished plan or a handoff.
 - **[Customization](docs/customization.md)** — override skills, update the plugin, and work on Turbo or a fork.
 - **All skills:** [Claude Code index](claude/SKILL-INDEX.md) · [Codex index](codex/SKILL-INDEX.md) — descriptions and dependencies for every skill.

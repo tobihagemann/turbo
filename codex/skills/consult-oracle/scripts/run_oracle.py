@@ -19,7 +19,7 @@ def load_config():
     config_path = os.path.expanduser('~/.turbo/config.json')
     if not os.path.isfile(config_path):
         return {}
-    with open(config_path) as f:
+    with open(config_path, encoding='utf-8') as f:
         return json.load(f).get('oracle', {})
 
 

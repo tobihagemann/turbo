@@ -22,7 +22,7 @@ def initial_directory(event):
 
 def main():
     try:
-        event = json.load(sys.stdin)
+        event = json.load(sys.stdin.buffer)
     except ValueError:
         return
     if not isinstance(event, dict):
