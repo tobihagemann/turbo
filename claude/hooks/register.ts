@@ -57,7 +57,7 @@ export const register: Register = on => {
   })
   on('session.compact', clearStatusAfterCompact)
   on('session.end', clearStatusOnSwap)
-  on('ui.render', { component: 'PromptHint' }, renderStatus)
+  on('ui.render', { component: 'StatusLine' }, renderStatus)
   on('ui.render', { component: 'AskUserQuestion' }, renderDialogStatus)
   on('ui.render', { component: 'AbovePrompt' }, renderOpenItems)
 }

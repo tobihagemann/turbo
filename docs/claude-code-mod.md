@@ -18,7 +18,7 @@ The list survives compaction. `/clear` and `/resume` start it empty. Before a `/
 
 ## Status Line
 
-The line under the prompt shows how much of the context window is left, when the prompt cache expires, and which model and effort level answered the last turn. Once the cache expires, the next turn re-reads the whole conversation at full price, so the countdown tells you when stepping away gets costly. It learns whether your session caches for five minutes or an hour. While Claude works, the countdown drops out.
+The status line under the prompt shows how much of the context window is left, when the prompt cache expires, and which model and effort level answered the last turn. If your settings name a `statusLine` command, its output stays and Turbo's reading takes the row under it. Once the cache expires, the next turn re-reads the whole conversation at full price, so the countdown tells you when stepping away gets costly. It learns whether your session caches for five minutes or an hour. While Claude works, the countdown drops out.
 
 The same reading also appears above every `AskUserQuestion` dialog, where a skill waits on your answer:
 

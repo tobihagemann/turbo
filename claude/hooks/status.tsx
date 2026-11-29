@@ -54,12 +54,16 @@ export async function clearStatusOnSwap(
 
 export async function renderStatus(
   $: EngineInterface,
-  e: Frozen<RenderInput<'PromptHint'>>,
-  next: Next<'ui.render', RenderInput<'PromptHint'>>,
+  e: Frozen<RenderInput<'StatusLine'>>,
+  next: Next<'ui.render', RenderInput<'StatusLine'>>,
 ) {
   const text = await statusText($, (await read($, contextLeft)) ?? undefined, e.props.isWorking)
 
-  return text === undefined ? next(e) : next({ ...e, props: { ...e.props, tail: text } })
+  if (text === undefined) {
+    return next(e)
+  }
+
+  return next({ ...e, props: { ...e.props, text: e.props.text === null ? text : `${e.props.text}\n${text}` } })
 }
 
 export async function renderDialogStatus(

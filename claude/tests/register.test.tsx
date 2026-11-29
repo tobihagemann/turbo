@@ -117,10 +117,10 @@ const machine = (
     return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn', usage }
   })
   on('turn.complete', (_, e) => ({ text: e.answer }))
-  on('ui.render', { component: 'PromptHint' }, ($, e) => {
-    const { Text } = $.ui.resolve(e)
+  on('ui.render', { component: 'StatusLine' }, ($, e) => {
+    const { Box, Text } = $.ui.resolve(e)
 
-    return <Text>{e.props.tail === undefined ? e.props.hint : `${e.props.hint} ${e.props.tail}`}</Text>
+    return e.props.text === null ? <Box /> : <Text>{e.props.text}</Text>
   })
   on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
     const { Box } = $.ui.resolve(e)
@@ -165,12 +165,14 @@ const step = async ($: Engine, { replies }: Bench, { usage: answered = usage(), 
   }
 }
 
-const promptHint = async ($: Engine, isWorking = false) => {
+const STATUS_PROPS = { text: null, isManaged: false, isWorking: false, maxRows: 5, columns: 120 }
+
+const statusLine = async ($: Engine, { isWorking = false, text = null }: { isWorking?: boolean; text?: string | null } = {}) => {
   const ui = await $.ui.mount({
     plugin: 'turbo',
     surface: 'terminal',
-    component: 'PromptHint',
-    props: { isDraft: false, isWorking, hint: '? for shortcuts' },
+    component: 'StatusLine',
+    props: { ...STATUS_PROPS, isWorking, text },
   })
   const line = await ui.find({ type: 'Text' })
   await ui.unmount()
@@ -367,40 +369,49 @@ test('joins every setup problem into one status and one notice section', async (
   expect(text).toContain('\n- An earlier Turbo copy install is still present')
 })
 
-test('leaves the prompt hint alone before any reading', async ($, on) => {
+test('leaves the status line alone before any reading', async ($, on) => {
   machine(on)
 
-  expect(await promptHint($)).toBe('? for shortcuts')
+  expect(await statusLine($)).toBe(undefined)
 })
 
-test('shows the context left in the prompt hint after a main-loop turn', async ($, on) => {
+test('shows the context left in the status line after a main-loop turn', async ($, on) => {
   machine(on)
   on('session.usage', () => usedPercent(8))
 
   await complete($)
 
-  expect(await promptHint($)).toBe('? for shortcuts 92% context left')
+  expect(await statusLine($)).toBe('92% context left')
 })
 
-test('leaves the prompt hint alone after a subagent turn', async ($, on) => {
+test('keeps a status line command’s output and adds the reading on the row under it', async ($, on) => {
+  machine(on)
+  on('session.usage', () => usedPercent(8))
+
+  await complete($)
+
+  expect(await statusLine($, { text: 'main · ~/repo' })).toBe('main · ~/repo\n92% context left')
+})
+
+test('leaves the status line alone after a subagent turn', async ($, on) => {
   machine(on)
   on('session.usage', () => usedPercent(8))
 
   await complete($, 'a1')
 
-  expect(await promptHint($)).toBe('? for shortcuts')
+  expect(await statusLine($)).toBe(undefined)
 })
 
-test('leaves the prompt hint alone when the window has no reading', async ($, on) => {
+test('leaves the status line alone when the window has no reading', async ($, on) => {
   machine(on)
   on('session.usage', () => usedPercent())
 
   await complete($)
 
-  expect(await promptHint($)).toBe('? for shortcuts')
+  expect(await statusLine($)).toBe(undefined)
 })
 
-const READING = '? for shortcuts 92% context left · cache expires in 60 min · Opus 5.5 (high)'
+const READING = '92% context left · cache expires in 60 min · Opus 5.5 (high)'
 
 const showReading = async ($: Engine, on: On, compacted?: Compacted) => {
   const bench = machine(on, { compacted })
@@ -418,7 +429,7 @@ for (const trigger of ['manual', 'auto', 'plugin'] as const) {
 
     await $.session.compact({ trigger, messages: SUMMARY })
 
-    expect(await promptHint($)).toBe('? for shortcuts')
+    expect(await statusLine($)).toBe(undefined)
   })
 }
 
@@ -433,7 +444,7 @@ for (const [compaction, input] of compactionsThatKeepTheWindow) {
 
     await $.session.compact(input)
 
-    expect(await promptHint($)).toBe(READING)
+    expect(await statusLine($)).toBe(READING)
   })
 }
 
@@ -442,7 +453,7 @@ test('keeps the reading when a compaction is skipped', async ($, on) => {
 
   await $.session.compact({ trigger: 'auto', messages: SUMMARY })
 
-  expect(await promptHint($)).toBe(READING)
+  expect(await statusLine($)).toBe(READING)
 })
 
 for (const reason of ['clear', 'resume'] as const) {
@@ -451,7 +462,7 @@ for (const reason of ['clear', 'resume'] as const) {
 
     await $.session.end({ reason, sessionId: 's1', resume: { id: 's1' } })
 
-    expect(await promptHint($)).toBe('? for shortcuts')
+    expect(await statusLine($)).toBe(undefined)
   })
 }
 
@@ -460,13 +471,13 @@ test('keeps the reading when the session ends another way', async ($, on) => {
 
   await $.session.end({ reason: 'other', sessionId: 's1', resume: { id: 's1' } })
 
-  expect(await promptHint($)).toBe(READING)
+  expect(await statusLine($)).toBe(READING)
 })
 
 test('leaves the cache countdown out while a turn runs', async ($, on) => {
   await showReading($, on)
 
-  expect(await promptHint($, true)).toBe('? for shortcuts 92% context left · Opus 5.5 (high)')
+  expect(await statusLine($, { isWorking: true })).toBe('92% context left · Opus 5.5 (high)')
 })
 
 const countdown: [number, string][] = [
@@ -481,7 +492,7 @@ for (const [at, text] of countdown) {
 
     await clock.set(at)
 
-    expect(await promptHint($)).toBe(`? for shortcuts 92% context left · ${text} · Opus 5.5 (high)`)
+    expect(await statusLine($)).toBe(`92% context left · ${text} · Opus 5.5 (high)`)
   })
 }
 
@@ -500,7 +511,7 @@ for (const [model, label] of labels) {
 
     await step($, bench, { usage: usage({ model }) })
 
-    expect(await promptHint($)).toBe(`? for shortcuts cache expires in 60 min · ${label} (high)`)
+    expect(await statusLine($)).toBe(`cache expires in 60 min · ${label} (high)`)
   })
 }
 
@@ -509,7 +520,7 @@ test('labels the answering model when a hook beneath rewrote the request', async
 
   await step($, bench, { model: 'claude-opus-5-5', usage: usage({ model: 'claude-sonnet-5-5' }) })
 
-  expect(await promptHint($)).toBe('? for shortcuts cache expires in 60 min · Sonnet 5.5 (high)')
+  expect(await statusLine($)).toBe('cache expires in 60 min · Sonnet 5.5 (high)')
 })
 
 test('leaves the effort out when the request carries none', async ($, on) => {
@@ -517,7 +528,7 @@ test('leaves the effort out when the request carries none', async ($, on) => {
 
   await step($, bench, { effort: undefined })
 
-  expect(await promptHint($)).toBe('? for shortcuts cache expires in 60 min · Opus 5.5')
+  expect(await statusLine($)).toBe('cache expires in 60 min · Opus 5.5')
 })
 
 test('refreshes the context left on each main-loop request', async ($, on) => {
@@ -526,7 +537,7 @@ test('refreshes the context left on each main-loop request', async ($, on) => {
 
   await step($, bench)
 
-  expect(await promptHint($)).toBe(READING)
+  expect(await statusLine($)).toBe(READING)
 })
 
 test('leaves the context left alone after a subagent request', async ($, on) => {
@@ -535,7 +546,7 @@ test('leaves the context left alone after a subagent request', async ($, on) => 
 
   await step($, bench, { agentId: 'a1' })
 
-  expect(await promptHint($)).toBe('? for shortcuts')
+  expect(await statusLine($)).toBe(undefined)
 })
 
 test('leaves the reading alone after a subagent request', async ($, on) => {
@@ -544,7 +555,7 @@ test('leaves the reading alone after a subagent request', async ($, on) => {
   await bench.clock.set(10 * MINUTE)
   await step($, bench, { agentId: 'a1', effort: 'low', usage: usage({ model: 'claude-haiku-5-5' }) })
 
-  expect(await promptHint($)).toBe('? for shortcuts 92% context left · cache expires in 50 min · Opus 5.5 (high)')
+  expect(await statusLine($)).toBe('92% context left · cache expires in 50 min · Opus 5.5 (high)')
 })
 
 const tenMinutesLater = async ($: Engine, bench: Bench, next: Step) => {
@@ -558,11 +569,11 @@ test('learns a 5-minute cache from a missed read, and 1 hour back from a full on
   await step($, bench)
   await tenMinutesLater($, bench, { usage: usage({ read: 0 }) })
 
-  expect(await promptHint($)).toBe('? for shortcuts cache expires in 5 min · Opus 5.5 (high)')
+  expect(await statusLine($)).toBe('cache expires in 5 min · Opus 5.5 (high)')
 
   await tenMinutesLater($, bench, { usage: usage({ read: 9_000, created: 2_000 }) })
 
-  expect(await promptHint($)).toBe('? for shortcuts cache expires in 60 min · Opus 5.5 (high)')
+  expect(await statusLine($)).toBe('cache expires in 60 min · Opus 5.5 (high)')
 })
 
 const unmatchedRequests: [string, Step, string][] = [
@@ -577,7 +588,7 @@ for (const [change, next, label] of unmatchedRequests) {
     await step($, bench)
     await tenMinutesLater($, bench, next)
 
-    expect(await promptHint($)).toBe(`? for shortcuts cache expires in 60 min · ${label}`)
+    expect(await statusLine($)).toBe(`cache expires in 60 min · ${label}`)
   })
 }
 
@@ -587,7 +598,7 @@ test('keeps the cache duration on a later request of the turn', async ($, on) =>
   await step($, bench)
   await tenMinutesLater($, bench, { index: 1, usage: usage({ read: 0 }) })
 
-  expect(await promptHint($)).toBe('? for shortcuts cache expires in 60 min · Opus 5.5 (high)')
+  expect(await statusLine($)).toBe('cache expires in 60 min · Opus 5.5 (high)')
 })
 
 const windowEdges: [string, number, string][] = [
@@ -603,7 +614,7 @@ for (const [behavior, gap, left] of windowEdges) {
     await bench.clock.advance(gap)
     await step($, bench, { usage: usage({ read: 0 }) })
 
-    expect(await promptHint($)).toBe(`? for shortcuts cache expires in ${left} · Opus 5.5 (high)`)
+    expect(await statusLine($)).toBe(`cache expires in ${left} · Opus 5.5 (high)`)
   })
 }
 
@@ -617,7 +628,7 @@ test('keeps the reading through a request that returns no usage', async ($, on) 
   percent = 20
   await step($, bench, { usage: null })
 
-  expect(await promptHint($)).toBe('? for shortcuts 80% context left · cache expires in 50 min · Opus 5.5 (high)')
+  expect(await statusLine($)).toBe('80% context left · cache expires in 50 min · Opus 5.5 (high)')
 })
 
 const resets: [string, ($: Engine) => Promise<unknown>][] = [
@@ -633,7 +644,7 @@ for (const [reset, run] of resets) {
     await run($)
     await step($, bench, { index: 1 })
 
-    expect(await promptHint($)).toBe('? for shortcuts 92% context left · cache expires in 5 min · Opus 5.5 (high)')
+    expect(await statusLine($)).toBe('92% context left · cache expires in 5 min · Opus 5.5 (high)')
   })
 }
 
@@ -652,7 +663,7 @@ for (const [behavior, gap, left] of sendGaps) {
     await bench.clock.advance(gap)
     await step($, bench, { usage: usage({ read: 0 }) })
 
-    expect(await promptHint($)).toBe(`? for shortcuts cache expires in ${left} · Opus 5.5 (high)`)
+    expect(await statusLine($)).toBe(`cache expires in ${left} · Opus 5.5 (high)`)
   })
 }
 
@@ -665,15 +676,15 @@ test('redraws the countdown within a minute of the send', async ($, on) => {
   const ui = await $.ui.mount({
     plugin: 'turbo',
     surface: 'terminal',
-    component: 'PromptHint',
-    props: { isDraft: false, isWorking: false, hint: '? for shortcuts' },
+    component: 'StatusLine',
+    props: STATUS_PROPS,
   })
 
-  expect((await ui.find({ type: 'Text' }))?.text).toBe('? for shortcuts cache expires in 60 min · Opus 5.5 (high)')
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('cache expires in 60 min · Opus 5.5 (high)')
 
   await bench.clock.advance(MINUTE)
 
-  expect((await ui.find({ type: 'Text' }))?.text).toBe('? for shortcuts cache expires in 59 min · Opus 5.5 (high)')
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('cache expires in 59 min · Opus 5.5 (high)')
   await ui.unmount()
 })
 
