@@ -50,9 +50,9 @@ Working set:
 - [summary] — [Where] — [what the validation established is still to do]
 
 Sets other sessions are working at the same time:
-- [session name]: [the files its set touches]
+- [session name]: [each entry's summary, and the files it touches]
 
-When your work turns out to need one of those files, message that session before editing it.
+Sets may share files. When your work turns out to change the same code as another session's set, message that session before editing it.
 ```
 
 Fill the opening by lane:
@@ -62,6 +62,6 @@ Fill the opening by lane:
 
 List every other set in each brief, the recommended working set under this session's own name included.
 
-Continue with the recommended working set without waiting for the briefed sessions. Leave each briefed session's gates to the user.
+Continue with the recommended working set without waiting for the briefed sessions, and message a briefed session before changing the same code as its set. Leave each briefed session's gates to the user.
 
 Then use the TaskList tool and proceed to any remaining task.

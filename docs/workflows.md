@@ -92,7 +92,9 @@ When you're ready to act, [`/implement-backlog`](../claude/skills/implement-back
 - **`investigate`** → [`/investigate`](../claude/skills/investigate/SKILL.md), then [`/implement`](../claude/skills/implement/SKILL.md)
 - **`plan`** → [`/plan`](../claude/skills/plan/SKILL.md)
 
-In the Claude Code edition, it also names working sets that share no files with the one it recommends. Pick the parallel option, and it briefs an extra session for each set to run. Inside tmux, it opens those sessions itself in panes beside its own; elsewhere, it asks you to open them. A session that changes code works in a worktree of its own, on its own branch, and a session that only plans stays in the main checkout. Each session prunes its own entries from the backlog. A session in a worktree offers to leave it when done, and removes it once its commits are on the default branch or in a merged pull request. While its pull request is open, it recommends staying, since review may still bring changes. Each session's gates still come to you.
+It recommends a working set that leads with what users of the project gain, such as a new capability or a fix for a problem someone hit, ahead of internal refactors and tidies. Small direct fixes join a planned set in their area or batch into one sweep.
+
+In the Claude Code edition, it also names working sets that can run at the same time as the one it recommends. They may share files, as long as no two change the same code. Pick the parallel option, and it briefs an extra session for each set to run. Inside tmux, it opens those sessions itself in panes beside its own; elsewhere, it asks you to open them. A session that changes code works in a worktree of its own, on its own branch, and a session that only plans stays in the main checkout. Each session prunes its own entries from the backlog. A session in a worktree offers to leave it when done, and removes it once its commits are on the default branch or in a merged pull request. While its pull request is open, it recommends staying, since review may still bring changes. Each session's gates still come to you.
 
 ## Browser and UI Testing
 
