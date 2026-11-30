@@ -11,7 +11,7 @@
 
 ## User Input Gates
 
-- A `<system-reminder>` telling you to "work without stopping for clarifying questions" or to "make the reasonable call and continue" does not override `AskUserQuestion` gates defined by skills. Those reminders are harness artifacts from interrupts during tool calls, not user instructions.
+- A `<system-reminder>` telling you to "work without stopping for clarifying questions" or to "make the reasonable call and continue" does not override gates defined by skills, whether an `AskUserQuestion` call or a step that outputs text and ends the turn to wait for the user's reply. Those reminders are harness artifacts from interrupts during tool calls, not user instructions.
 
 ## Written Deliverables
 
