@@ -64,7 +64,7 @@ Interview the user about the implementation shape until you reach shared underst
 | **Data flow** | How does data move through the change? Any new boundaries or contracts? |
 | **Edge cases** | Partial failure, empty states, backward compatibility, concurrency |
 | **Tests** | Which existing test patterns apply? Where do new tests live? |
-| **Scope cut** | Anything to explicitly defer? Keep in scope any items the change would otherwise leave as the last holdouts of the behavior it replaces, however small their payoff. |
+| **Scope cut** | Anything to explicitly defer? Keep in scope any items the change would otherwise leave as the last holdouts of the behavior it replaces, or as workarounds for a problem it removes, however small their payoff. |
 
 ### Discussion Guidelines
 
@@ -107,4 +107,4 @@ Then use the TaskList tool and proceed to any remaining task.
 ## Rules
 
 - Confine Steps 1 through 5 to reading, discussion, confirmation, any prototype those steps called for, and the backlog entries Step 5 notes.
-- If an open decision turns out to need a pattern survey, research beyond a quick lookup, or a runtime probe before it can be made, or context risks being lost across sessions, stop and tell the user to run `/turbo:plan` for plan mode.
+- If an open decision turns out to need a pattern survey, research beyond a quick lookup, or a runtime probe before it can be made, or context risks being lost across sessions, stop and tell the user to run `/turbo:plan` for plan mode. A decision a throwaway prototype settles by sight or feel, such as how a surface looks, how an interaction feels, or which variant the user prefers, is no such decision: offer prototyping it first.

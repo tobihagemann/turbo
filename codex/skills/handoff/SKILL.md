@@ -43,6 +43,7 @@ Survey the conversation context for:
 - **Open decisions**: questions raised but not resolved, choices the user is still weighing, escalations awaiting input
 - **In-flight changes**: staged or unstaged edits that are not yet committed; what each change is doing and what is missing
 - **Closed avenues**: approaches that were built or tested and then abandoned, with the observed evidence that ruled them out
+- **Preconditions**: state outside the repo the next session relies on, such as running services, accounts, or one-time setup, and whether each is already in place
 - **Next step**: the first concrete action the new session should take. When the user has stated what they want to work on next, that intent leads and any work left in flight is ordered after it; say so in the same statement when that work should not resume at all
 
 Read the backlog under the repo root resolved in Step 1: `.turbo/backlog.md`, and the legacy `.turbo/improvements.md` when one exists. Note any entry this handoff takes over. When no entry clearly matches, leave the backlog alone.

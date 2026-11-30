@@ -43,6 +43,7 @@ Survey the conversation context for:
 - **Open decisions**: questions raised but not resolved, choices the user is still weighing, escalations awaiting input, actions only the user can take
 - **In-flight changes**: staged or unstaged edits that are not yet committed; what each change is doing and what is missing
 - **Closed avenues**: approaches that were built or tested and then abandoned, with the observed evidence that ruled them out
+- **Preconditions**: state outside the repo the next session relies on, such as running services, accounts, or one-time setup, and whether each is already in place
 - **Next step**: the first concrete action the new session should take. When the user has stated what they want to work on next, that intent leads and any work left in flight is ordered after it; say so in the same statement when that work should not resume at all
 
 Call the `mcp__turbo__open-items` tool with `action` set to `list`, and carry each item's text and detail, without its id, into the open decisions, merging any the survey already found.

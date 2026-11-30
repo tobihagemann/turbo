@@ -20,7 +20,7 @@ Modes are named by what they produce: no plan, or a plan file.
 | Mode | Criteria | Route |
 |---|---|---|
 | **Direct** | Every open decision, scope included, is one the user or a code read can answer in conversation now, however many there are. Aligns on the shape, then implements. | Read [references/direct-mode.md](references/direct-mode.md) and follow its steps. |
-| **Plan** | A decision needs a pattern survey, research beyond a quick lookup, or a runtime probe before it can be made, or the work has to survive a fresh session. Produces a plan file, however large the work turns out to be. | Read [references/plan-mode.md](references/plan-mode.md) and follow its steps. |
+| **Plan** | A decision needs a pattern survey, research beyond a quick lookup, or a runtime probe before it can be made, or the work has to survive a fresh session. A decision a throwaway prototype settles by sight or feel, such as how a surface looks, how an interaction feels, or which variant the user prefers, counts toward neither mode: both offer prototyping it first. Produces a plan file, however large the work turns out to be. | Read [references/plan-mode.md](references/plan-mode.md) and follow its steps. |
 
 ## Recommend and Confirm the Route
 
