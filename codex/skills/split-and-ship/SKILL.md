@@ -86,15 +86,28 @@ Then call `update_plan` to mark this step completed and continue with the next s
 
 Take this step only when the user chose to commit each group. This path stays on the current branch and creates no branches or PRs.
 
-### Prepare the working tree
+### Choose the commit mode
+
+Read the repository's commit hooks (the directory `git config core.hooksPath` names, else `hooks/` under `git rev-parse --git-common-dir`) and the configuration they run. Use **index mode** when no commit hook runs, or when each group's commit hooks would see the same inputs as in a checkout holding only that group: they check only the staged files, or nothing still uncommitted outside the group being committed (later groups, unstaged edits, untracked files) falls within what they check. Treat a hook whose inputs you cannot determine as checking everything. Otherwise use **isolated mode**. State the mode and the reason in one line.
+
+Run the `$commit-rules` skill to load commit message rules. Use `update_plan` to track each group, restating any remaining steps of a parent workflow alongside them. Process groups in order.
+
+### Index mode
+
+Build every commit in the index and leave the working tree untouched. Record the staged state with `git write-tree`; `<tree>` below is the tree ID it prints. Include `<tree>` in each group's `update_plan` entry, then unstage everything with `git reset -q`.
+
+For each group:
+
+1. **Stage** this group's files from the snapshot with `git restore --staged --source=<tree> -- <files>`. For a file with hunks belonging to later groups, write `git show '<tree>:<file>'` to a file in a scratch directory under `$TMPDIR`, use `apply_patch` to remove the later groups' hunks there, and stage that copy with `git update-index --add --cacheinfo <mode>,<blob>,<file>`, where `<blob>` is the output of `git hash-object -w --no-filters <copy>` and `<mode>` comes from `git ls-tree <tree> -- <file>`.
+2. **Commit** the staged changes with a message following the loaded rules. Before each attempt, record the expected tree with `git write-tree`, and note which of this group's files belong to no later group and have a working copy matching the snapshot (`git diff --quiet <tree> -- <file>`); a hook's change to one of those files is a hook fix. When a hook fails after changing files, re-stage its hook fixes (`git add <file>`) and retry, and stop and report any other file it changed. Once the commit lands, every file `git diff --no-renames --name-only <expected> HEAD` lists must be a hook fix; record them, or stop and report the others.
+
+Then confirm that every file `git diff --no-renames --name-only <tree> HEAD` lists is a recorded hook fix. Restage any other file with `git restore --staged --source=<tree> -- <files>`, report it, and stop before pushing.
+
+### Isolated mode
 
 Stash all changes, untracked files included, without unstaging first: `git stash push --include-untracked -m 'split-and-ship <tag>'`. The tag is the output of `head -c 4 /dev/urandom | xxd -p`. Every worktree of the repository shares the stash list, so `<stash>` below is the commit of the entry whose message carries the tag in `git stash list --format='%gd %H %s'`, never a position such as `stash@{0}`.
 
 Verify the tagged entry exists and `git status --short` lists nothing the stash should have taken before proceeding. Entries for a submodule, a nested repository, or files a stashed ignore rule had hidden may remain. When either check fails, stop and report where the changes now are.
-
-### Commit each group
-
-Run the `$commit-rules` skill to load commit message rules. Use `update_plan` to track each group, restating any remaining steps of a parent workflow alongside them. Process groups in order.
 
 For each group:
 
@@ -104,9 +117,9 @@ For each group:
 
 ### Push and summarize
 
-1. If the chosen option is **Commit each group and push to `<default-branch>`**, run `git fetch origin <default-branch>`, then `git rebase origin/<default-branch>`. When the rebase stops on a conflict, leave it stopped and use `request_user_input` to offer resolving the conflict and continuing with `git rebase --continue`, or aborting with `git rebase --abort` and keeping the commits on the branch unpushed. Otherwise push with `git push origin HEAD:<default-branch>`. When the push is rejected because the default branch moved, repeat the fetch, rebase, and push, at most twice, then report the rejection and keep the commits unpushed.
+1. If the chosen option is **Commit each group and push to `<default-branch>`**, run `git fetch origin <default-branch>`. When `git merge-base --is-ancestor origin/<default-branch> HEAD` fails, rebase onto it: `git rebase --autostash origin/<default-branch>` in index mode, `git rebase origin/<default-branch>` in isolated mode. When the rebase stops on a conflict, leave it stopped and use `request_user_input` to offer resolving the conflict and continuing with `git rebase --continue`, or aborting with `git rebase --abort` and keeping the commits on the branch unpushed. When it fails without stopping, report its output and keep the commits unpushed. When it reports that applying the autostash resulted in conflicts, report the conflicted files and the autostash entry in `git stash list` that still holds those changes. Otherwise push with `git push origin HEAD:<default-branch>`. When the push is rejected because the default branch moved, repeat the fetch, rebase, and push, at most twice, then report the rejection and keep the commits unpushed.
 2. If the chosen option is **Commit each group and push**, push the current branch's remote (`git push`).
-3. Drop the stash entry whose commit is `<stash>`, looking up its current `stash@{n}` with `git stash list --format='%gd %H %s'`. When no entry carries that commit, drop nothing and report it
+3. In isolated mode, drop the stash entry whose commit is `<stash>`, looking up its current `stash@{n}` with `git stash list --format='%gd %H %s'`. When no entry carries that commit, drop nothing and report it
 4. Output a summary table: group name and commit subject
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
@@ -114,6 +127,6 @@ Then call `update_plan` to mark this step completed and continue with the next s
 ## Rules
 
 - Run the `$commit-rules` skill before every commit; do not commit without loading it first.
-- Never lose uncommitted work. Both paths stash all changes before shipping. Before dropping the stash, restore and report every stashed change that no group shipped, rather than discarding it: re-apply the unstaged changes with `git diff '<stash>^2' '<stash>' | git apply --3way --allow-empty`, restore untracked files with `git checkout '<stash>^3' -- <files>`, then unstage everything with `git reset -q`. Report any hunk that does not apply. If any step fails (commit hook, push, PR creation), stop and report the failure, which groups have been shipped, and that the stash entry tagged `<tag>` still contains all changes for recovery. A group whose PR was handed over for editing rather than posted is not a failure; record it in the summary and continue with the groups it does not hold.
+- Never lose uncommitted work. Step 2 and Step 3's isolated mode stash all changes before shipping. Before dropping the stash, restore and report every stashed change that no group shipped, rather than discarding it: re-apply the unstaged changes with `git diff '<stash>^2' '<stash>' | git apply --3way --allow-empty`, restore untracked files with `git checkout '<stash>^3' -- <files>`, then unstage everything with `git reset -q`. Report any hunk that does not apply. If any step fails (commit hook, push, PR creation), stop and report the failure, which groups have been shipped, and where the rest are: with a stash, the entry tagged `<tag>` still contains all changes; in index mode, before any rebase, `git restore --staged --source=<tree> -- :/` restages every change no commit has taken yet. A group whose PR was handed over for editing rather than posted is not a failure; record it in the summary and continue with the groups it does not hold.
 - For stacked groups, the PR description should note the dependency chain.
 - Don't reference `.turbo/` content (filenames, acceptance criteria, step numbers, headings) in branch names. `.turbo/` is gitignored, so these references would be opaque to anyone reading without local copies.
