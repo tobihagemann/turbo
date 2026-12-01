@@ -81,6 +81,7 @@ Anti-patterns to watch for:
 - First/second person in description ("I can help you", "You can use this")
 - Missing key triggers
 - No references when they'd be valuable
+- An absolute home directory path (`/Users/<name>/...`, `/home/<name>/...`) where `~/...` or `${CLAUDE_SKILL_DIR}/...` belongs
 - **Narrator prose**: meta-framing that explains the file to its own reader ("This SKILL.md is the router..."), cross-skill commentary ("This is the sibling of /other-skill"), marketing copy ("X is the structured alternative to Y"), architecture commentary that restates what the instructions already convey, historical rationale, and tautological boundary statements ("X is Y's job; this skill only does Z")
 - **"Step 0" as mode detection**: a numbered step that only inspects caller input or picks a mode. Should be folded into the opening prose, not given a step heading
 

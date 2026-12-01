@@ -59,6 +59,8 @@ Also check for an update to the version pin the project declares for the package
 
 When the package manager or the repo's dependency automation (Dependabot `cooldown`, Renovate `minimumReleaseAge`) enforces a minimum release age, propose only versions the guard admits, naming the newest admitted version as the target. Hold a release that fixes a known vulnerability in the current version only to a guard the package manager enforces, and run discovery with a matching cooldown only for such a guard, where the tool has one (`ncu --cooldown <days>`).
 
+Whatever checks current versions for known vulnerabilities, treat an all-empty result as unverified until the same check, run on a version known to be affected, returns an advisory. Report the vulnerability check as unverified when it never does.
+
 Categorize updates:
 - **Major** (breaking changes) — requires migration research
 - **Minor** (new features, backward compatible)

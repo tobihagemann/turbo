@@ -23,7 +23,7 @@ At the start of every invocation (including re-runs from Step 7), use `update_pl
 
 Resolve the absolute path of this skill's directory, the directory of the `SKILL.md` loaded for this run, and use it as `<this skill's directory>` below.
 
-Loop state lives in a ledger at `.turbo/loops/polish-code-<label>-<tag>.md`. The label is the governing plan's slug when one is in context, otherwise the current branch name with non-alphanumerics replaced by hyphens. The tag is the output of `head -c 4 /dev/urandom | xxd -p`, minted once when the loop starts. The ledger records `Branch:` (the unmodified branch name, or `(detached)`), `Plan:` when a plan governs, a one-line purpose, and per iteration its verdicts and Step 7's classification. A ledger that exists belongs to an active loop.
+Loop state lives in a ledger at `.turbo/loops/polish-code-<label>-<tag>.md`. The label is the governing plan's slug when one is in context, otherwise the current branch name with non-alphanumerics replaced by hyphens. The tag is the output of `head -c 4 /dev/urandom | xxd -p`, minted once when the loop starts. The ledger records `Branch:` (the unmodified branch name, or `(detached)`), `Plan:` when a plan governs, a one-line purpose, and per iteration its `Review tree`, its verdicts, and Step 7's classification. A ledger that exists belongs to an active loop.
 
 At the start of every invocation, before `$stage` runs in Step 1, resolve the ledger:
 
@@ -43,7 +43,7 @@ When continuing a ledger, resume an unfinished iteration at its next action. If 
 4. When nothing differs, clear the entry and continue.
 5. Otherwise output the differences, then use `request_user_input` to offer restoring the pending baseline or keeping the current state. Restoring runs `checkout-snapshot.sh restore` with the pending state; record the `UNDO` line and any `MOVED` lines it prints in the ledger as `Post-run state`, as Step 6 does. Then run `verify` and handle its result as Step 6's tree verification does. Keeping clears the entry. When the user cannot be reached, halt with the ledger in place and report the differing paths.
 
-**During each iteration:** have the ledger path in context when Steps 3 and 4 run so recorded verdicts are honored. Append each applied, rejected, and escalated verdict with its reason to the ledger under the iteration number as Steps 4-6 reach it, along with the user's resolution of an escalated one. After Step 7's classification, append the classification and, when the run goes into another iteration, that iteration's `$review-code` diff command with the tree ID filled in. For an escalated verdict the user resolved, the reason attributes to the user only what they decided; the details you picked while implementing it stay open to review.
+**During each iteration:** have the ledger path in context when Steps 3 and 4 run so recorded verdicts are honored. Append each applied, rejected, and escalated verdict with its reason to the ledger under the iteration number as Steps 4-6 reach it, along with the user's resolution of an escalated one. After Step 7's classification, append the classification and, when the run goes into another iteration, the next iteration's `$review-code` diff command, with this iteration's `Review tree` filled in. For an escalated verdict the user resolved, the reason attributes to the user only what they decided; the details you picked while implementing it stay open to review.
 
 **Convergence stop** (a run with no changes, an in-place-only round, or a further re-run judged pointless): delete the ledger and its `Loop ledger:` entry in the checkpoint, preserving the parent checklist. Keep the ledger and checkpoint on an unresolved failure.
 
@@ -67,7 +67,7 @@ Run the `$evaluate-findings` skill on the results from Step 3.
 
 ## Step 5: Run `$apply-findings` Skill
 
-Record the staged tree with `git write-tree` before applying anything, and write the tree ID it prints to the ledger as `Review tree`, replacing any entry already there.
+Record the staged tree with `git write-tree` before applying anything, and write the tree ID it prints to the ledger under the current iteration as `Review tree`, replacing any `Review tree` that iteration already holds.
 
 Run the `$apply-findings` skill on the evaluated results.
 
@@ -128,7 +128,7 @@ If any test fails, or the sub-agent reports a defect in the staged changes outsi
 
 ## Step 7: Re-run `$polish-code` Skill if Changed
 
-Check whether any file was edited during Steps 5-6: `git diff --name-only <tree> --cached` lists them, where `<tree>` is the ledger's `Review tree`. Any edit counts.
+Check whether any file was edited during Steps 5-6: `git diff --name-only <tree> --cached` lists them, where `<tree>` is the `Review tree` recorded under the current iteration. Any edit counts.
 
 Classify every completed iteration under the rules below, including one with no edits. Reviewer follow-ups verify individual fixes within the current iteration. Even when all findings are resolved, record the rerun or stop decision and its reason in the ledger. On a rerun, start the full skill again. On a stop, tell the user which iteration stopped and why before deleting the ledger or continuing the enclosing workflow.
 

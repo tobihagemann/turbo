@@ -19,7 +19,7 @@ At the start of every invocation (including re-runs from Step 7), use `TaskCreat
 
 ## Loop State
 
-Loop state lives in a ledger at `.turbo/loops/polish-code-<label>-<tag>.md`. The label is the governing plan's slug when one is in context, otherwise the current branch name with non-alphanumerics replaced by hyphens. The tag is the output of `head -c 4 /dev/urandom | xxd -p`, minted once when the loop starts. The ledger records `Branch:` (the unmodified branch name, or `(detached)`), `Plan:` when a plan governs, a one-line purpose, and per iteration an `Iteration <N>: <state>` line, its verdicts, and Step 7's classification. A ledger that exists belongs to an active loop.
+Loop state lives in a ledger at `.turbo/loops/polish-code-<label>-<tag>.md`. The label is the governing plan's slug when one is in context, otherwise the current branch name with non-alphanumerics replaced by hyphens. The tag is the output of `head -c 4 /dev/urandom | xxd -p`, minted once when the loop starts. The ledger records `Branch:` (the unmodified branch name, or `(detached)`), `Plan:` when a plan governs, a one-line purpose, and per iteration an `Iteration <N>: <state>` line, its `Review tree`, its verdicts, and Step 7's classification. A ledger that exists belongs to an active loop.
 
 At the start of every invocation, before `/stage` runs in Step 1, resolve the ledger:
 
@@ -69,7 +69,7 @@ Run the `/evaluate-findings` skill on the results from Step 3.
 
 ## Step 5: Run `/apply-findings` Skill
 
-Record the staged tree with `git write-tree` before applying anything, and write the tree ID it prints to the ledger as `Review tree`, replacing any entry already there.
+Record the staged tree with `git write-tree` before applying anything, and write the tree ID it prints to the ledger under the current iteration as `Review tree`, replacing any `Review tree` that iteration already holds.
 
 Run the `/apply-findings` skill on the evaluated results.
 
@@ -130,7 +130,7 @@ If any test fails, or the subagent reports a defect in the staged changes outsid
 
 ## Step 7: Re-run `/polish-code` Skill if Changed
 
-Check whether any file was edited during Steps 5-6: `git diff --name-only <tree> --cached` lists them, where `<tree>` is the ledger's `Review tree`. Any edit counts.
+Check whether any file was edited during Steps 5-6: `git diff --name-only <tree> --cached` lists them, where `<tree>` is the `Review tree` recorded under the current iteration. Any edit counts.
 
 The iteration number below is the ledger's number for the `/polish-code` run currently executing Step 7. It is not the iteration number of a prospective re-run. Iteration 1 is the initial run; iteration 2 is the first auto-re-run; iteration 3 is the second auto-re-run; iteration 4 and beyond exist only when the user opts in at the hard-cap ask. Iterations 1 and 2 always follow the classification gate (they never trigger the hard cap at their own Step 7, even when the auto-re-run they spawn would be iteration 3). The hard cap fires at the end of iteration 3 and every iteration thereafter.
 
@@ -153,7 +153,7 @@ Every stop this step reaches with changes pending names those unread files, by p
 
 **Iteration 3 or later, if Steps 5-6 of this run made changes**, the hard cap is reached. This replaces the classification gate above for iteration 3 and every iteration after it. Output a summary of what is still changing, whether it is structural or in-place, and where this round's defects lived (in the product, or in the build, CI, and gate scaffolding around it). Then use `AskUserQuestion` to offer three options: run another iteration, whose review scope includes the unread files named above; stop iterating, accepting the current state so the workflow moves on; or escalate to `/consult-oracle` for a different perspective on the remaining issues.
 
-Before each `AskUserQuestion` call this step makes, mark the current iteration `awaiting <gate>` in the ledger, naming the gate, and for the context-signal question the gate it wraps. Once this step has settled what follows, by a gate's answer or by an automatic re-run, mark the iteration `classified`, and append the classification, the decision (another iteration, a stop, or an escalation to `/consult-oracle`), and, when another iteration runs, its `/review-code` diff command with the tree ID filled in. Write these before starting the re-run or the escalation, writing a handoff, or deleting the ledger. When an escalation's answer settles what follows, record that decision in place of the escalation before acting on it.
+Before each `AskUserQuestion` call this step makes, mark the current iteration `awaiting <gate>` in the ledger, naming the gate, and for the context-signal question the gate it wraps. Once this step has settled what follows, by a gate's answer or by an automatic re-run, mark the iteration `classified`, and append the classification, the decision (another iteration, a stop, or an escalation to `/consult-oracle`), and, when another iteration runs, its `/review-code` diff command with this iteration's `Review tree` filled in. Write these before starting the re-run or the escalation, writing a handoff, or deleting the ledger. When an escalation's answer settles what follows, record that decision in place of the escalation before acting on it.
 
 **Before acting on any gate above, check for a context signal.** Call the `mcp__turbo__context-level` tool: a reading of 30% or less remaining is one. A request from the user to compact, arriving since the session last compacted, is the other. When either is present, turn whatever this step reached, including an automatic re-run and a run that edited nothing, into one `AskUserQuestion` call. Its first question asks whether to compact before what comes next: "Handoff, then compact", marked recommended, or keep going in this session, which acts on the gate's answer here. Leave it out when the user asked to compact. Its second question offers the choices of the gate this step reached, with the recommendation that gate would make; in place of an automatic re-run, it offers run another iteration, marked recommended, or stop iterating. Leave it out when no file was edited in Steps 5-6. Make no `AskUserQuestion` call when both are left out. When no file was edited and TaskList shows no pending task that no `/polish-code` iteration created, nothing remains to resume: ignore the signal and let the loop end.
 

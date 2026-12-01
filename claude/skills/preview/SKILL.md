@@ -47,11 +47,13 @@ Output as text:
 
 When a verification pass that preceded this hand-over captured the change on screen as the app now serves it, send those captures with the SendUserFile tool alongside that text, cropped to the changed area where that helps. Caption a capture of a state the user would not reach in ordinary use with what that state is, in the user's own terms.
 
+When the user asks for screenshots in place of the running app, at any point before giving a verdict, capture the result each scenario asks the user to judge as the app renders it. Send the captures with the SendUserFile tool, each captioned with its scenario and the judgment asked, in place of the access point, the sign-in details, and the scenario steps. The turn still ends waiting for the verdict.
+
 Then end the turn, leaving every process this skill started running.
 
 ## Step 5: Act on the User's Reply
 
-- **Needs changes** — make the change the user describes, then rebuild or refresh the running app and confirm it carries the change as the user will receive it: start from the access point the user was last given, reach the change the way the user will, and find it in what the app serves along that path, including the resources a page references, or in the relaunched build's window. Stop and start again, as Step 3 does, each process this skill started that still runs the old code, and confirm again. When the reply or session context surfaces further open issues, fix and re-verify each. Once no known issue remains, output what changed, the access point when a restart moved it, and the scenarios worth retrying, close with Step 4's reply guidance, and end the turn again.
+- **Needs changes** — make the change the user describes, then rebuild or refresh the running app and confirm it carries the change as the user will receive it: start from the access point the user was last given, or the one the captures were taken from, reach the change the way the user will, and find it in what the app serves along that path, including the resources a page references, or in the relaunched build's window. Stop and start again, as Step 3 does, each process this skill started that still runs the old code, and confirm again. When the reply or session context surfaces further open issues, fix and re-verify each. Once no known issue remains, output what changed, the access point when a restart moved it, and the scenarios worth retrying, or after a screenshot hand-over, fresh captures of the changed surface in their place, close with Step 4's reply guidance, and end the turn again.
 - **Looks good** — when the user asks to shut the app down, stop every process this skill started, and revert every override this skill made in a service that keeps running. Otherwise leave everything running.
 
 Then use the TaskList tool and proceed to any remaining task.

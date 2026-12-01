@@ -55,7 +55,7 @@ Run the `/github-voice` skill to load writing style rules.
 Write an updated title and body that:
 
 - **Matches the original style** — same structure, tone, formatting, and level of detail
-- **Reflects the net change** — describe what the full diff shows, not the development history
+- **Reflects the net change** — describe what the full diff shows, not the development history; keep the failures of the base behavior that the PR fixes, even when this session found them
 - **Preserves what still applies** — keep existing text that remains accurate
 - **Adds what's new** — integrate new changes naturally into the existing structure
 - **Removes what's stale** — drop descriptions of work that was reverted or replaced

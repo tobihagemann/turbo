@@ -35,7 +35,9 @@ Gather the symptom and establish what is actually happening:
 
 Reproduction is established when one command has been run and its output shows the reported symptom. Record that command and its output for verification. For intermittent or long-running reproductions, use the Monitor tool to tail logs filtered for relevant signals (errors, stack traces, specific identifiers) so failures surface live while you work.
 
-When neither the failing command nor any reproduction built from the list above shows the symptom, output what was tried and what each attempt showed. Then use `AskUserQuestion` to offer three ways forward, and act on the answer:
+Reproduce in the configuration the problem description names. An attempt in a substitute environment counts only when it shows the symptom. Before concluding that no reproduction shows the symptom, look for tools already installed on the machine that can drive the environment where the failure occurs, and try them.
+
+When neither the failing command nor any reproduction built from the list above shows the symptom, output what was tried and what each attempt showed. Then use `AskUserQuestion` to offer three ways forward, recommending **Proceed without a reproduction** only when the user cannot reach an environment where the failure occurs and one of the other two otherwise, and act on the answer:
 
 - **Provide access or an artifact** — the user supplies an environment where the failure occurs, or a capture from one such as a log, a trace, or a recorded request. Return to item 3 with it.
 - **Allow temporary instrumentation** — add labeled logging where the failure occurs, have the user trigger the failure, and read what it recorded. Remove the logging once it has been read, and confirm with `git diff -- <file>` that each file is back to its pre-check state. Carry what it recorded into Step 2 as evidence. When it yields a command whose output shows the symptom, record that command as the reproduction; otherwise continue as under **Proceed without a reproduction**.

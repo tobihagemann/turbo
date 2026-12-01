@@ -10,7 +10,7 @@ Frontmatter rules, naming, and how to lay out a skill directory so Claude loads 
 - Progressive Disclosure Patterns
 - Avoid Deeply Nested References
 - Separation of Concerns Between Layers
-- Use Forward Slashes in Paths
+- Write Portable Paths
 - Compute Relative Paths from the File's Actual Location
 - Structure Longer Reference Files with Table of Contents
 
@@ -142,7 +142,7 @@ When moving a rule from the router into a sub-file, find every router step that 
 
 When moving a section into a sub-file or into another skill, list before the move every behavior and special case the moved text performs, every definition or placeholder that the text staying behind still uses, and every condition reworded on the way. After the move, confirm each still holds somewhere with its original scope. A dropped special case, an orphaned placeholder, or a condition widened by generic rewording survives review, because every remaining sentence still reads as sound.
 
-## Use Forward Slashes in Paths
+## Write Portable Paths
 
 Always use forward slashes in file paths, even on Windows:
 
@@ -150,6 +150,11 @@ Always use forward slashes in file paths, even on Windows:
 - ✗ **Avoid**: `scripts\helper.py`, `reference\guide.md`
 
 Unix-style paths work across all platforms; Windows-style paths cause errors on Unix systems.
+
+Write a path under the home directory as `~/...`, and a path to the skill's own files that a command or subagent receives as `${CLAUDE_SKILL_DIR}/...`. An absolute home path embeds one account name and breaks for every other user:
+
+- ✓ **Good**: `~/.config/<tool>/config.json`, `${CLAUDE_SKILL_DIR}/scripts/run.sh`
+- ✗ **Avoid**: `/Users/<name>/.config/<tool>/config.json`, `/Users/<name>/.claude/skills/<skill>/scripts/run.sh`
 
 ## Compute Relative Paths from the File's Actual Location
 
