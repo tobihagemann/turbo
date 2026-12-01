@@ -65,7 +65,13 @@ bash ${CLAUDE_SKILL_DIR}/scripts/fetch-reviewer-candidates.sh <owner> <repo> <nu
 
 It emits `[ { "login", "source", "prs" } ]`: GitHub's suggested reviewers first, then the people who reviewed the repository's recently merged pull requests, most such pull requests first. Skip the rest of this step when it lists no one.
 
-Use `AskUserQuestion` to offer up to the first three candidates, each requesting that person's review, plus **No human review**. Name each candidate's source and pull request count in its description. Mark the first candidate recommended when `reviewDecision` is `REVIEW_REQUIRED`. For the candidate chosen, or each login a freeform answer names, run `gh pr edit <number> --add-reviewer <login>`.
+Use `AskUserQuestion` to offer up to the first three candidates, each requesting that person's review, plus **No human review**. Name each candidate's source and pull request count in its description. Mark the first candidate recommended when `reviewDecision` is `REVIEW_REQUIRED`. For the candidate chosen, or each login or team a freeform answer names, run `gh api --silent -X POST repos/<owner>/<repo>/pulls/<number>/requested_reviewers`, passing one `-f 'reviewers[]=<login>'` per login and one `-f 'team_reviewers[]=<team slug>'` per team, the slug being the team's name without its `<org>/` prefix. After the request, read the pull request's review requests and removed bot requests:
+
+```bash
+gh api repos/<owner>/<repo>/issues/<number>/timeline --paginate --jq '.[] | select(.event == "review_requested" or (.event == "review_request_removed" and .requested_reviewer.type == "Bot")) | [.event, .created_at, (.requested_reviewer.login // .requested_team.slug)] | @tsv'
+```
+
+For each bot removal dated at or after the latest `review_requested` event of a login or team just requested, tell the user that requesting the human review cancelled that bot's review request, and that they need to request the bot's review again.
 
 ## Step 3: Wait for Reviewers and Checks
 
