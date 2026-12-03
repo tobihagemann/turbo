@@ -50,7 +50,7 @@ Filter review threads to unresolved only. Filter reviews to those with a non-emp
 
 Read what each failing check reports, by its `app`:
 
-- **`github-actions`** — read the failed steps' log with `gh run view --job <job id> --log-failed`, taking the job id from the end of `detailsUrl`. Record each distinct build error or failing test as one check finding, with the file and line the log names. When the log cannot be read or names no failure, record the check as unreadable.
+- **`github-actions`** — read the failed steps' log with `gh run view --job <job id> --log-failed`, taking the job id from the end of `detailsUrl`. Record each distinct build error or failing test as one check finding, with the file and line the log names. When that log names no failure, as for a job cancelled after another job of its matrix failed, read the job's full log with `gh run view --job <job id> --log` and record each build error or failing test it names the same way. When the full log cannot be read or names no failure either, record the check as unreadable.
 - **`sonarqubecloud`** — run `bash <this skill's directory>/scripts/fetch-sonarcloud-findings.sh <detailsUrl>`, which emits `{ "qualityGate", "failedConditions": [ { "metric", "actual", "threshold", "comparator" } ], "issues": [ { "rule", "path", "line", "message", "severity", "type" } ] }`. Record each issue as one check finding, and each failed condition that no issue accounts for, such as coverage on new code, as one more. When the script exits non-zero, the analysis is not readable: record the check as unreadable.
 - **Any other app** — record the check as unreadable.
 
@@ -152,13 +152,13 @@ If there are no inline-thread questions, skip this step.
 
 ## Step 10: Wait for AI Re-reviews and Checks
 
-Skip this step when Step 7 pushed no commit.
+Skip this step when Step 7 pushed no commit. After a push, run it whichever findings Step 7 fixed.
 
 Wait for AI re-reviews when an inline thread whose first comment is from an AI-reviewer account as matched in Step 3 came out of Steps 5 through 8 fixed or skipped. For each AI reviewer with such a thread, check whether it is re-reviewing the pushed head commit: a pending review request for it, a queued or in-progress check or workflow run from it on that commit, or a review it already submitted on that commit. Leave `github-advanced-security` out of this check. Repeat the check until each of those reviewers has shown one or has a completed check on that commit, or until 3 minutes have passed since the push.
 
-Then, whether or not that wait ran, run `<this skill's directory>/scripts/fetch-pr-data.sh` and look in `checks` for a completed check from any AI-reviewer account as matched in Step 3 whose `title` reports that the reviewer skipped the pushed commit, such as a rate limit. For each such reviewer with a comment command that requests a review (`@coderabbitai review` for `coderabbitai`), use `request_user_input` to offer posting that comment on the PR under the user's account:
+Then, whether or not that wait ran, wait for the AI reviewers' checks: repeat running `<this skill's directory>/scripts/fetch-pr-data.sh` until `meta.headRefOid` is the pushed commit and each AI-reviewer account as matched in Step 3 that had a check in Step 1's fetch has a completed check, or until 3 minutes have passed since the push. A check is a reviewer's when its `app` or `name` matches the reviewer's login. Then run the script once more, the scan's fetch, and look in its `checks` for a completed check from any AI-reviewer account whose `title` reports that the reviewer skipped the pushed commit, such as a rate limit. For each such reviewer with a comment command that requests a review (`@coderabbitai review` for `coderabbitai`), use `request_user_input` to offer posting that comment on the PR under the user's account:
 
-- **Post when the limit resets** — offer it only when the reviewer's reviews or comments in this fetch state when it will review again and that time is still ahead. Read the bodies from this fetch, never ones fetched earlier, including earlier comments the reviewer has since edited. Take the time from its most recent stated remaining wait, counted from that comment's `updatedAt`, or, when none of its reviews or comments states one, from an allowance per period, counted from the reviewer's latest review on the PR. Wait in a shell loop that ends at that time. Then post the comment.
+- **Post when the limit resets** — offer it only when the reviewer's reviews or comments in the scan's fetch state when it will review again and the time taken below is still ahead. Read the bodies from the scan's fetch, never ones fetched earlier, including earlier comments the reviewer has since edited. Take the time from its most recent stated remaining wait, counted from that comment's `updatedAt` and lengthened by one unit of the precision the wait is stated in, such as one minute for a wait in minutes. When none of its reviews or comments states one, take it from an allowance per period, counted from the reviewer's latest review on the PR. Wait in a shell loop that ends at that time. Then post the comment.
 - **Post now** — post the comment.
 - **Don't post** — leave the reviewer as it is.
 
@@ -177,9 +177,11 @@ Wait for checks when Step 7 fixed a check finding: run `<this skill's directory>
 
 In every shell loop or repeated check of this step that reads JSON, pipe the JSON into `jq` directly or through `printf '%s'`, never `echo`. Treat only a false result as not ready, and end the wait reporting the error when `jq` cannot parse its input or a fetch fails on three polls in a row.
 
-When no reviewer was found re-reviewing and the wait for checks did not run, skip the rest of this step.
+When no reviewer was found re-reviewing and the wait for checks did not run, skip to this step's last paragraph.
 
-Then run `<this skill's directory>/scripts/fetch-pr-data.sh` again. Drop from processing every inline thread that is now resolved, and leave threads and review bodies that arrived since Step 7's fetch for a later run. When the wait for checks ran, sort the checks that were failing in Step 7's fetch: one that now passes is confirmed, one that still fails is still failing, and one that is `pending`, missing, or reported for a commit other than the pushed one is unfinished. A check failing for the first time is left for a later run. Record all of these for the Step 13 summary.
+Then run `<this skill's directory>/scripts/fetch-pr-data.sh` again. Drop from processing every inline thread that is now resolved, and leave threads and review bodies that arrived since Step 7's fetch for a later run. When the wait for checks ran, sort the checks that were failing in Step 7's fetch: one that now passes is confirmed, one that still fails is still failing, and one that is `pending`, missing, or reported for a commit other than the pushed one is unfinished. Record all of these for the Step 13 summary.
+
+From the last fetch this step ran, record for the Step 13 summary each check failing on the pushed commit that was not failing in Step 7's fetch, as failing for the first time and left for a later run.
 
 ## Step 11: Run `$reply-to-pr-threads` Skill
 

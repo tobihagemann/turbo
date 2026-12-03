@@ -6,4 +6,6 @@
 - The change to make and where in the file it belongs
 - The evidence that motivated it, and its origin
 
+Record no open item for applying the handoff.
+
 **When `checkout` is unset:** use `AskUserQuestion` to ask whether to propose each turbo skill lesson upstream. Ask one question per lesson, at most four per call. Write each lesson the user leaves out to **Auto memory** as Step 6 item 2 writes it, recording the turbo skill it applies to, except a lesson whose origin already sits in Auto memory, which needs no write and is reported as kept where it is. Then, when any lesson remains to propose, run the `/contribute` skill once for all of them, passing each lesson's target skill, change, and evidence.

@@ -93,6 +93,7 @@ Flag an issue only when ALL of these hold:
 - Style-only differences that do not obscure meaning or violate documented standards
 - Micro-optimizations with no measurable impact
 - Input validation at trust boundaries, error handling that prevents data loss, security controls, and accessibility affordances; these outrank the Scope bullets when both apply to the same code
+- A test or shared fixture that sets an input the code deliberately ignores, even though no production code reads that input; it guards that the input stays ignored
 - Comments that capture a load-bearing constraint the code itself cannot express — a hidden constraint or invariant, a workaround for a specific bug (ideally with a reference), a non-obvious performance characteristic, a pointer to a spec or RFC section, or behavior that would surprise a future reader. Greenfield test: would you write this comment if the code had been greenfield from day one?
 
 **Extra metadata:** `**Category:** <scope | reuse | quality | efficiency | clarity | altitude | documentation>`

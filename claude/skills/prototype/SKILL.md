@@ -33,7 +33,7 @@ Build only what the Step 1 questions require. Hardcode the data behind them, stu
 
 When data or media the prototype needs comes from a script you run outside the prototype, keep that script and its output in the session scratchpad directory. Cap every loop in it, abort it as soon as its output grows past the largest the prototype could use, and run each generation one at a time under a timeout enforced from outside the script.
 
-When a Step 1 question compares alternatives, build every alternative into the same file behind a header toggle, kept visually separate from the design as prototype chrome, so the user compares them in place rather than across descriptions. Label each position of the toggle by what the user will see or feel differ. When the user could not see or feel two alternatives differ, build one of them, leave the other out of the prototype, and say so when handing it over. Keep that chrome in normal document flow rather than `position: sticky` or `fixed`, where it covers the controls scrolled beneath it.
+When a Step 1 question compares alternatives, build every alternative into the same file behind a header toggle, kept visually separate from the design as prototype chrome, so the user compares them in place rather than across descriptions. Label each position of the toggle by what the user will see or feel differ. When the alternatives are rules applied across a range of inputs, sample each across the whole span of inputs where their outcomes vary, including the inputs where each departs most from the others, not only the inputs the question names. When the user could not see or feel two alternatives differ, build one of them, leave the other out of the prototype, and say so when handing it over. Keep that chrome in normal document flow rather than `position: sticky` or `fixed`, where it covers the controls scrolled beneath it.
 
 ## Step 4: Operate It
 
@@ -41,7 +41,7 @@ Open the file and drive it yourself before handing it over. If `/agent-browser` 
 
 Exercise every control and flow that the Step 1 questions depend on, and confirm each one is reachable and responds. Fix whatever does not work and drive it again. A render or a screenshot leaves the controls untested, so it does not establish that the user can reach what they are being asked to judge.
 
-When the prototype carries a comparison toggle, drive each position under the conditions its Step 1 question names, such as a viewport width, and confirm the positions differ there in what the user will see or feel. When two do not, apply Step 3's rule for alternatives the user could not tell apart and drive the prototype again.
+When the prototype carries a comparison toggle, drive each position under the conditions its Step 1 question names, such as a viewport width, and for rule alternatives across the inputs Step 3 sampled, and confirm the positions differ there in what the user will see or feel. When two do not, apply Step 3's rule for alternatives the user could not tell apart and drive the prototype again.
 
 When a Step 1 question turns on how an interaction feels, such as a drag, scrub, or resize, drive the gesture as one continuous sequence of many small pointer moves. After each move, record the position of every element that should stay put and the moved element's offset from the pointer. Treat any change between consecutive moves that the interaction does not call for as broken, fix it, and drive the sequence again.
 
