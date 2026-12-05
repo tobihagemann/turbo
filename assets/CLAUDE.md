@@ -49,7 +49,7 @@ Put the pipeline the diagram is about at the center and arrange what it connects
 ## Internal Spacing
 
 - First pill y: **50** (detail containers) or **40** (phase sub-containers)
-- Vertical gap between pills: **20** (uniform everywhere)
+- Vertical gap between pills: **20**, or **40** when the arrow between them carries a label
 - Pill y positions in detail containers: **50, 110, 170, 230, 290, 350, 410**
 - Pill y positions in phase sub-containers: **40, 100, 160, 220**
 - Gap between phases inside /finalize: **20**
@@ -76,6 +76,9 @@ Put the pipeline the diagram is about at the center and arrange what it connects
 - Route around any container standing between source and target rather than crossing it. Force the detour with waypoints through an inter-container corridor, since auto-routing alone will cut through
 - Leave the waypoints draw.io writes when an edge is hand-routed, including pairs that repeat the same point. They are the tool's own routing state and it regenerates them on the next drag; removing them discards the route and re-runs auto-routing
 - After a layout pass, re-check that no arrow crosses a container. Fix a crossing by adding waypoints, not by removing them
+- No two arrows share a segment
+- A cross-container arrow leaves its pill horizontally at the pill's center line. Run it straight into the target container's side when the container spans that line; otherwise turn in a corridor at the exact midpoint of the gap between containers and enter the target at its vertical center
+- A branch (one step to several targets) leaves the source pill 30px either side of its center, runs horizontally at the midpoint of the gap, and enters each target pill at its top center. Place the branch targets' row 50px below the source
 - No labels on 1:1 pill-to-container arrows, or on a pill's arrow to the tool it wraps
 - Keep labels on non-obvious connections (test failures, stuck after 2 cycles, routing labels)
 - Container labels use skill name only (e.g., "/finalize"), no sublabels
