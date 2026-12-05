@@ -5,9 +5,9 @@
 These are prompts you can type directly into Claude Code or Codex (`/turbo:skill-name` in Claude Code, `$turbo:skill-name` in Codex). Skill names work as natural words in your sentences. The first six groups follow a change through the factory's stages, and the rest cover work alongside it.
 
 ```
-# Shape: planning a change (single entry — /turbo:plan routes based on complexity)
-/turbo:plan add a caching layer to the image pipeline  ← plan mode → draft → refine → offers to clear and run /turbo:implement-plan
-/turbo:plan build a notification system with backend, API, and UI  ← same route, larger plan
+# Shape: planning a change (single entry — /turbo:plan discusses first, then routes)
+/turbo:plan add a retry button to the upload dialog  ← discuss → implement here
+/turbo:plan build a notification system with backend, API, and UI  ← survey → discuss → plan file → refine → offers to clear and run /turbo:implement-plan
 /turbo:survey-patterns  ← pattern-ground an approach without drafting a plan
 /turbo:prototype  ← settle how a surface looks or an interaction feels before committing to it
 

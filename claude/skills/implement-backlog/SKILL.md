@@ -76,7 +76,7 @@ For any Active entry without a Type field, infer one on the fly. For an Active e
 
 - **direct** — Clear scope and a known approach, ready to apply via `/implement`.
 - **investigate** — A symptom that needs root-cause analysis first: unclear root cause, performance question, intermittent bug, "something feels off".
-- **plan** — Everything else: the approach warrants writing down before implementing (multi-file refactor, test additions, feature work). Dispatched to `/plan`, which routes the work itself.
+- **plan** — Everything else: the approach needs discussion or a survey before implementing (multi-file refactor, test additions, feature work). Dispatched to `/plan`, which routes the work itself.
 
 Pick the type without asking the user. Default to `plan` when a missing Type is genuinely ambiguous, and keep a recorded Type the code read does not contradict.
 

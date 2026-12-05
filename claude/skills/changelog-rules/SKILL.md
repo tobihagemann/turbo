@@ -59,7 +59,7 @@ Not every change belongs in a changelog. Changelogs are for humans, not machines
 
 - Imperative present tense without trailing periods (e.g., "Add dark mode support")
 - One bullet point per distinct change
-- Concise but complete. Include enough context that users understand the impact.
+- Match the length and shape of the entries already in the file: when they are single sentences, write one sentence of similar length, running longer only when the change needs it. When the file has no entries yet, write one sentence per change. Keep a clause only when it changes what the user can do or expect; drop restatements of what the verb already says, details a user discovers on first use, and qualifiers the main clause already implies.
 
 ### User-Centric Writing
 

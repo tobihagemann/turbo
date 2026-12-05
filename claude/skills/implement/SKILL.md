@@ -92,6 +92,8 @@ When no plan file governs the work, use `AskUserQuestion` to offer three options
 - **Quick close** — run the `/quick-finalize` skill
 - **Stop here** — leave the change as-is
 
+Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. Mark **Quick close** recommended when the checks or the user's hands-on try cover the change's material risks. Otherwise mark no option recommended.
+
 Then use the TaskList tool and proceed to any remaining task.
 
 ## Rules

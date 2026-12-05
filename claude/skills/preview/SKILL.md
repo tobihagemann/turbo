@@ -33,6 +33,8 @@ Start long-running processes with the Bash tool (`run_in_background: true`, `tim
 
 When a scenario needs a second participant or staged state, such as another user, a record in a given state, or a role, provision it before the hand-over through a path the project exposes for development, such as a scripted second client, an admin command, a development-only endpoint, or a seed write. When that path writes to a system shared beyond this session, such as a team development database or a hosted sign-in tenant, use `AskUserQuestion` to name what it writes and get approval before writing. After any restart this skill makes, confirm each staged participant or state still exists and provision again what the restart lost.
 
+When a stub or fixture stands in for a system the change reads from, have it return values shaped like what that system returns in real use wherever the stub allows, through runtime configuration or the running process and leaving the working tree unchanged, so each field the change shows renders as it will for real users.
+
 If a required service cannot be stood up in this session (missing auth provider, external dependency, seed data), or a process fails to start or never reports ready, use `AskUserQuestion` to surface the blocker and let the user choose how to proceed.
 
 ## Step 4: Point the User at the Running App
@@ -43,6 +45,7 @@ Output as text:
 - When the surface sits behind a sign-in, each account to use with its password and the role that account holds, plus every key or code generated while bringing up the stack that the app requests during or after sign-in, such as on a new browser
 - What changed, and when the change migrates or reinterprets data users already have, what happens to that data and to the users it belongs to
 - Each participant or state Step 3 staged, and where to find it
+- Each value the change shows that a stub, fixture, or staged state renders differently from real data, such as a placeholder or an empty field, and what real data shows there instead
 - Each scenario worth trying, as many as the change needs: numbered steps naming the exact controls and inputs, the result to expect after each step, and the judgment the user is being asked to make. Write each scenario so one person can perform it at one device, one action after another. Start it from the state the user finds at the access point, and give everything else a later step relies on, whether something that must exist, be selected, or hold focus, a step of its own that produces it. Give the user a step that provisions a second participant or staged state only when no development path could, naming the paths tried. When a scenario depends on a state the user would not reach in ordinary use, open it with what that state is in the user's own terms and why it is worth looking at. When the change migrates or reinterprets data users already have, include a scenario that starts from such data in the shape the code before the change wrote it
 - Each case left out of the scenarios because one person cannot perform it that way
 - When a verification pass preceded this hand-over, what it could not cover: paths needing real credentials, external services, or state unavailable in this session

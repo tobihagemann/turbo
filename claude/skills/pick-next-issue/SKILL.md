@@ -55,7 +55,7 @@ Read the full issue body and comments to understand the requirements and any dis
 
 ## Step 5: Run `/plan` Skill
 
-Run the `/plan` skill with the issue body as the task description. Tell `/plan` that the plan must include a final implementation step: "Close issue #N or reference it in the PR with `Closes #N`."
+Run the `/plan` skill with the issue body as the task description. Tell `/plan` that the change must close issue #N or reference it in the PR with `Closes #N`, as the plan's final implementation step when it writes a plan file.
 
 ## Rules
 

@@ -128,7 +128,7 @@ Present the user with a summary of how to get started:
 
 1. **The main workflow:** Run `/turbo:plan` to draft and refine a plan, implement changes, then run `/turbo:finalize` to test, review, commit, and create a PR. `/turbo:plan` can also chain into implementation automatically.
 2. **All available skills:** See [`SKILL-INDEX.md`](SKILL-INDEX.md) for the full Claude skill list with descriptions.
-3. **The plan pipeline:** For anything beyond a clear-scope change, `/turbo:plan` routes to plan mode and produces a plan file. See [The Plan Pipeline](../docs/workflows.md#the-plan-pipeline).
+3. **The plan pipeline:** Start any change with `/turbo:plan`: it settles the shape with you, then implements it or, for work whose decisions deserve review first, writes a plan file. See [The Plan Pipeline](../docs/workflows.md#the-plan-pipeline).
 4. **Peer review:** Claude uses Codex as the independent reviewer through `/peer-review`.
 5. **Self-improvement:** Run `/turbo:self-improve` before context runs out to capture lessons for future sessions.
 6. **Track improvements:** When noticing something out of scope, run `/turbo:backlog` so it doesn't get lost.
