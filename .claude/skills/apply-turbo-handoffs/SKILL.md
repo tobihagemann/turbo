@@ -13,11 +13,12 @@ At the start, use `TaskCreate` to create a task for each step:
 2. Act on the user's reply
 3. Apply the approved changes
 4. Close out the handoffs
-5. Run `/stage-commit-push` skill
+5. Run `/commit-rules` skill
+6. Commit each change and push
 
 ## Step 1: Audit the Handoffs
 
-Read every file in `.turbo/handoff/`. Audit the handoffs that propose lessons for turbo files. Name any handoff that instead carries a session's in-flight work, and leave it untouched. When no lesson handoff exists, present "No lesson handoffs in `.turbo/handoff/`." Mark Steps 2 through 5 completed, then use the TaskList tool and proceed to any remaining task.
+Read every file in `.turbo/handoff/`. Audit the handoffs that propose lessons for turbo files. Name any handoff that instead carries a session's in-flight work, and leave it untouched. When no lesson handoff exists, present "No lesson handoffs in `.turbo/handoff/`." Mark Steps 2 through 6 completed, then use the TaskList tool and proceed to any remaining task.
 
 Take each handoff's evidence as a record of the incident, and audit its remedy against the file it targets before recommending any of it:
 
@@ -34,7 +35,7 @@ Close with how to reply: approve the verdicts as they stand, describe what to ch
 ## Step 2: Act on the User's Reply
 
 - **Revise** — apply the user's corrections to the verdicts. When a correction raises a question the audit did not cover, investigate it first. Then re-present the changed verdicts, close with Step 1's reply guidance, and end the turn again.
-- **Approve** — the verdicts are settled, and this approval covers the commit in Step 5. Continue to Step 3.
+- **Approve** — the verdicts are settled, and this approval covers the commits in Step 6. Continue to Step 3.
 
 ## Step 3: Apply the Approved Changes
 
@@ -46,10 +47,14 @@ When the applied edits depart materially from the approved verdicts, such as rev
 
 Delete each audited handoff whose lessons were all applied or dropped. For a handoff that still holds a lesson the user held back, remove the resolved lessons from it and keep the file.
 
-When no tracked file changed, present that nothing was committed. Mark Step 5 completed, then use the TaskList tool and proceed to any remaining task.
+When no tracked file changed, present that nothing was committed. Mark Steps 5 and 6 completed, then use the TaskList tool and proceed to any remaining task.
 
-## Step 5: Run `/stage-commit-push` Skill
+## Step 5: Run `/commit-rules` Skill
 
-Run the `/stage-commit-push` skill.
+Run the `/commit-rules` skill.
+
+## Step 6: Commit Each Change and Push
+
+Group the files Step 3 changed by distinct change: each applied lesson, or a larger change a lesson grew into, together with the docs, indexes, and edition siblings it touched. A file carrying edits from several changes goes whole with the change that made most of its edits. For each group in turn, stage that group's files with `git add <files>` and commit them with a message that names that change alone. Once every group is committed, push with `git push`.
 
 Then use the TaskList tool and proceed to any remaining task.
