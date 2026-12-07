@@ -72,7 +72,7 @@ For each flagged passage, propose: delete it, correct it, tighten it, restructur
 
 ## Step 3: Fix Issues
 
-Aggregate the agents' findings, reading each agent's findings file at the path it returned when its report is no longer in context. Delete any copy of the checkout an agent named as left behind, and name in the outcome report one that still remains. Then apply each fix directly, skipping false positives. When uncertain whether a comment captures a non-obvious WHY, keep it.
+Aggregate the agents' findings, reading each agent's findings file at the path it returned when its report is no longer in context. Delete any copy of the checkout an agent named as left behind, and name in the outcome report one that still remains. Then apply each fix directly, skipping false positives. Before applying a restructure or rewrite, check against the current code each fact it adds beyond the passage it replaces. Drop or correct any fact the current code does not bear out, and note that in the finding's Outcome cell. When uncertain whether a comment captures a non-obvious WHY, keep it.
 
 When the scope is a diff, confine fixes to prose the changeset authored or falsified. Prose the change left both untouched and accurate stays as it is, however badly it reads.
 
