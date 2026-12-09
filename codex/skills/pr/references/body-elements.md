@@ -84,4 +84,5 @@ To size an uploaded capture to its logical width, replace its markdown image in 
 
 ## Rules
 
+- Trace each claim the body makes about the new behavior, including every After line and every outcome a user story promises, through the head branch's code for each case it names, before it goes into a new or updated body. When the outcome depends on what happens afterwards, such as a follow-on action the user takes or a later read of the state the change leaves, trace that code too, not only the change that sets it up. A plan's acceptance criteria and a story's goal state intent: when the code delivers less, write what it does and narrow the story's outcome.
 - Don't reference `.turbo/` content (filenames, acceptance criteria, step numbers, headings) in the title or body. `.turbo/` is gitignored, so these references would be opaque to anyone reading without local copies.
