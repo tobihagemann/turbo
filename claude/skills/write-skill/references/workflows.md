@@ -113,7 +113,7 @@ Blocker gates (covered in [tools.md](tools.md) under "Using AskUserQuestion") ha
 
 ## Template Pattern
 
-Provide templates for output format. Match the level of strictness to your needs — open with "ALWAYS use this exact template" for strict requirements (API responses, data formats), or "Here is a sensible default; use your best judgment" when adaptation is useful.
+Provide templates for output format. Match the level of strictness to your needs — open with "Use this exact template" for strict requirements (API responses, data formats), or "Here is a sensible default; use your best judgment" when adaptation is useful.
 
 Give the template as a fenced block with bracketed slots naming what goes in each one, so the structure is unambiguous and the agent fills rather than invents.
 
