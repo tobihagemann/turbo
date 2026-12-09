@@ -157,6 +157,7 @@ Then use the TaskList tool and proceed to any remaining task.
 - Never include temporary state, in-progress work, or task-specific details
 - Keep lessons generic—avoid overly concrete examples; state the rule, not the instance
 - Write each rule at the narrowest level that would have prevented the mistake on the next, different case: broader than the instance, narrower than a universal rule. The same correction on two or more cases confirms that level. Test it: an agent reading only the rule, and its reason when given, should produce what the user wanted. When it would not, add the value, name, or exception the rule itself depends on
+- When a rule in the target already lists cases and the lesson would add one more, restate that rule as one principle covering its existing cases and the new one, in place of the old rule, and name that rule in the lesson's plan row. Keep any listed case the principle's wording would not reach, and admit no case the rule's reason excludes. When the list is deliberately closed, or no principle narrower than a universal rule covers the cases, add the case as before
 - For AGENTS.md: write as agent documentation — project rules any AI agent on this repo should follow
 - For auto memory: write as personal project notes — concise, operational, organized by topic
 - For skills: follow the conventions in the existing skill collection
