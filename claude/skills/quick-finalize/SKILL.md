@@ -32,7 +32,7 @@ Run the `/run-checks` skill. Stage any edits it makes before continuing.
 
 ## Phase 4: Run `/smoke-test` Skill
 
-Run the `/smoke-test` skill. It verifies without modifying code, so act on what it reports here: fix each failure and re-run it. When the same failure survives a fix attempt, run the `/investigate` skill; if investigation finds no root cause, stop and report with its findings. When a blocker cannot be cleared in this session (a path needing real credentials, an external service, or state unavailable here), carry it to Phase 8, which names it as a case left unverified, rather than treating it as a failure. When a fix made here edited code, run the `/run-checks` skill again once no failure remains. Stage any edits before continuing.
+Run the `/smoke-test` skill. It verifies without modifying code, so act on what it reports here: fix each failure and re-run it. When the same failure survives a fix attempt, run the `/investigate` skill; if investigation finds no root cause, stop and report with its findings. When a blocker cannot be cleared in this session (a path needing real credentials, an external service, or state unavailable here), carry it to Phase 8, which names it as a case left unverified, rather than treating it as a failure. A path blocked only on a write to a shared external system that the user was never asked to approve is not such a blocker: run it under the test run rules for writes to shared external systems, asking for the approval they call for, and carry it forward only when the user declines. When a fix made here edited code, run the `/run-checks` skill again once no failure remains. Stage any edits before continuing.
 
 ## Phase 5: Run `/update-changelog` Skill
 
