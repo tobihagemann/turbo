@@ -15,7 +15,7 @@ This skill guides the creation of effective skills. Authoring guidance is split 
 | [references/workflows.md](references/workflows.md) | Step/phase structure, feedback loops, exit signals, output patterns |
 | [references/composition.md](references/composition.md) | Depending on, invoking, and fanning out to other skills |
 | [references/tools.md](references/tools.md) | Agent, Bash, AskUserQuestion, and MCP tool invocation |
-| [references/evaluation.md](references/evaluation.md) | Evaluations and iterating on a skill from observed behavior |
+| [references/evaluation.md](references/evaluation.md) | Evaluations, iterating on a skill from observed behavior, and trimming an accreted section |
 | [references/scripts.md](references/scripts.md) | Skills that bundle executable code |
 | [references/harness.md](references/harness.md) | Harness tool names, permission modes, and discovery paths |
 
@@ -91,7 +91,7 @@ Then read the references matching what this skill does:
 - Bundles executable scripts → [references/scripts.md](references/scripts.md)
 - Targets a specific harness primitive, or depends on an exact tool name, limit, or discovery path → [references/harness.md](references/harness.md)
 
-Read [references/evaluation.md](references/evaluation.md) when validating the skill against real tasks or refining it from observed behavior.
+Read [references/evaluation.md](references/evaluation.md) when validating the skill against real tasks or refining it from observed behavior. When the task is to trim a section that has grown rule by rule, follow its "Trim an Accreted Section" before editing.
 
 ## Task Tracking
 

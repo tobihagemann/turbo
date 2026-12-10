@@ -7,6 +7,7 @@ How to validate that a skill actually works and refine it from observed behavior
 - Build Evaluations First
 - Develop Skills Iteratively with Claude
 - Observe How Claude Navigates Skills
+- Trim an Accreted Section
 
 ## Build Evaluations First
 
@@ -60,3 +61,14 @@ As you iterate on Skills, pay attention to how Claude actually uses them in prac
 - **Ignored content**: If Claude never accesses a bundled file, it might be unnecessary or poorly signaled in the main instructions
 
 Iterate based on these observations rather than assumptions. The `name` and `description` in your Skill's metadata are particularly critical. Claude uses these when deciding whether to trigger the Skill in response to the current task. Make sure they clearly describe what the Skill does and when it should be used.
+
+## Trim an Accreted Section
+
+When a section has grown rule by rule, delete the rules the model already follows and keep the rest in their original wording:
+
+1. List each distinct rule in the section. Set aside each discipline rule, one that forbids a shortcut the agent knows is wrong, such as skipping, merging, or stopping early, and keep it as written. Cut a discipline rule only on live runs showing the shortcut no longer occurs.
+2. Create a scratch directory under the session scratchpad directory for the scenarios, the answer key, and the answers, saving each answer set under a name of its own. Spawn a subagent (`model: "opus"`, no `name`) to write there one scenario per remaining rule and an answer key. Each scenario puts an agent where the rule applies without stating or paraphrasing the rule. The key names the action the rule requires and what counts as met, partial, and missed. Include at least one control scenario where no rule should fire. Wait for it to report before continuing; do not relaunch it if it has not yet reported.
+3. Emit two Agent tool calls in one message, each with no `name` and the model the skill runs on, for two responders that answer every scenario. When the skill runs on several models, emit one pair per model. Give the no-rules responder the scenarios alone and the other the scenarios plus the section's text, and direct both to answer from what they are given without reading repository files or loading skills. When the harness also injects the section into every subagent or session, run the responders where it is absent, and confirm by asking each responder whether it sees a heading from the injected file that its prompt does not supply. Discard and rerun a responder that sees one. Wait for every agent to report before continuing. Do not begin the next step on a partial set, and do not relaunch an agent that has not yet reported.
+4. Spawn a judge subagent (`model: "opus"`, no `name`) to score each answer against the key, with the answer sets relabeled so it cannot tell which text produced which. Wait for it to report before continuing; do not relaunch it if it has not yet reported.
+5. Draft the cut: delete each rule whose scenario every no-rules responder met, and keep each rule one fell short on as its own rule in its original wording, rather than folding the kept rules into one general principle.
+6. Run responders on the cut as in Step 3, then a judge as in Step 4 to score their answers beside the section's answers, relabeled. Restore each deleted rule whose scenario the cut falls short on, and repeat until no deleted rule's scenario falls short. Report any other shortfall beside the cut.
