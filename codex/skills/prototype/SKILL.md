@@ -47,7 +47,7 @@ When a Step 1 question turns on how an interaction feels, such as a drag, scrub,
 
 ## Step 5: Hand It Over
 
-Give the user the file path, the Step 1 questions the prototype answers, and what to try for each. Name what the user might look for and not find, and where what they see or feel differs from how the real change will behave, as outside what the prototype asks them to judge. When Step 3 chose the hardcoded records by one rule, state that rule and the user's exceptions to it, name the candidates it left out, and ask the user to judge the selection as well. For a gesture driven move by move in Step 4, also give the largest change between consecutive moves in the values it recorded. Close with how to reply once they have tried it: say it settled the questions, or describe what to change.
+Give the user the file path, the Step 1 questions the prototype answers, and what to try for each. Name what the user might look for and not find, and where what they see or feel differs from how the real change will behave, as outside what the prototype asks them to judge. When a comparison toggle holds alternatives to something already shipped, describe how each differs from what ships today rather than from the other alternatives. When Step 3 chose the hardcoded records by one rule, state that rule and the user's exceptions to it, name the candidates it left out, and ask the user to judge the selection as well. For a gesture driven move by move in Step 4, also give the largest change between consecutive moves in the values it recorded. Close with how to reply once they have tried it: say it settled the questions, or describe what to change.
 
 Then end the turn.
 
