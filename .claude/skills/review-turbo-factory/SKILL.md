@@ -5,7 +5,7 @@ description: "Review the past week's Turbo sessions for paths too heavy or too l
 
 # Review Turbo Factory
 
-Judge whether the paths Turbo skills took since the last review were proportionate to their outcomes, and turn what misfired, and each skill section that grew past the trim threshold, into lesson handoffs. Write only under `.turbo/`; edit no other file and commit nothing.
+Judge whether the paths Turbo skills took since the last review were proportionate to their outcomes, and turn what misfired, and each skill section or instruction file that grew past the trim threshold, into lesson handoffs. Write only under `.turbo/`; edit no other file and commit nothing.
 
 ## Task Tracking
 
@@ -34,18 +34,18 @@ Each agent's prompt names its transcript paths, the window's start and end times
 
 Sum the field lines the agents returned. Express each count as a rate or share of the sessions judged, so windows of different length compare: routes recommended and overrides, plan files written and how often their review changed a decision, surveys that changed a decision, QA depth recommended and picked, gate answers against the recommendation, stalls, and paths judged too heavy or too light. Read the previous report and set each rate beside its value there.
 
-Measure the growth of every `## ` section in `claude/skills/*/SKILL.md` and `claude/skills/*/references/*.md`: count its words at the last commit before the window's start and at `HEAD`, matching sections by file and heading. A `## ` line inside a fenced code block belongs to the section around it, and a `Step N:` heading whose title survived a renumbering is the same section. Take each section of 1,000 words or more that grew by 200 words or more as a trim candidate. A heading absent at the window's start is new rather than grown; leave it out.
+Measure the growth of every `## ` section in `claude/skills/*/SKILL.md` and `claude/skills/*/references/*.md`: count its words at the last commit before the window's start and at `HEAD`, matching sections by file and heading. A `## ` line inside a fenced code block belongs to the section around it, and a `Step N:` heading whose title survived a renumbering is the same section. Take each section of 1,000 words or more that grew by 200 words or more as a trim candidate. A heading absent at the window's start is new rather than grown; leave it out. Count the whole of each instruction file at the same two points: each tracked `CLAUDE.md`, `AGENTS.md`, `ADDITIONS.md`, and `SKILL-CONVENTIONS.md` outside `claude/skills/` and `codex/skills/`, and each `docs/edition-divergences.md`. Take each that grew by 200 words or more as a trim candidate as well, leaving out a file absent at the window's start and growth a commit moved in from another file whose words it removed there.
 
 Write the report to `.turbo/factory-reviews/<YYYY-MM-DD>.md` with today's date, appending `-2`, `-3`, and so on when the path exists. State the path before writing. Its header records the window's start and end timestamps and its length. Then come the rates with their trend, each pattern that misfired with the sessions behind it, each trim candidate with both word counts, what worked as intended, and each batch whose agent failed or returned nothing, as unreviewed.
 
 ## Step 4: Write the Lesson Handoffs
 
-Take each pattern that misfired in two or more sessions, or once where the user corrected it outright, and each trim candidate. Read the pending handoffs in `.turbo/handoff/` and leave out a pattern or trim candidate one of them already proposes. Search auto memory and the target's git history for a decision or an earlier decline that covers the pattern. For a trim candidate, a covering decision is one about that section's length or an earlier trim of it; the commits that grew it are its evidence, not a decision. Treat it as open to revision: when the evidence contradicts it, propose the lesson anyway, naming the decision and the evidence that cuts against it; when the evidence agrees with it, leave the pattern out and name the decision in the report.
+Take each pattern that misfired in two or more sessions, or once where the user corrected it outright, and each trim candidate. Read the pending handoffs in `.turbo/handoff/` and leave out a pattern or trim candidate one of them already proposes. Search auto memory and the target's git history for a decision or an earlier decline that covers the pattern. For a trim candidate, a covering decision is one about that section's or file's length or an earlier trim of it; the commits that grew it are its evidence, not a decision. Treat it as open to revision: when the evidence contradicts it, propose the lesson anyway, naming the decision and the evidence that cuts against it; when the evidence agrees with it, leave the pattern out and name the decision in the report.
 
 Write the lessons with the Write tool into one handoff at `.turbo/handoff/<YYYY-MM-DD>-turbo-lessons-factory-review.md`, appending `-2`, `-3`, and so on when the path exists. State the path before writing. Record per lesson:
 
-- The Turbo file it targets: a skill under `claude/skills/<name>/`, a convention file, or the mod
-- The change, where it belongs, and what the user gets from it; for a trim candidate, running `/write-skill` on the section following the "Trim an Accreted Section" part of `/write-skill`'s `references/evaluation.md`, whose approved form is the cut that procedure settles on
+- The Turbo file it targets: a skill under `claude/skills/<name>/`, an instruction or convention file, or the mod
+- The change, where it belongs, and what the user gets from it; for a skill section trim candidate, running `/write-skill` on the section following the "Trim an Accreted Section" part of `/write-skill`'s `references/evaluation.md`, whose approved form is the cut that procedure settles on; for an instruction file trim candidate, moving what only one kind of task needs into a file of its own and cutting reasoning, stale, and derivable passages
 - The evidence: transcript paths and the user's words with timestamps, with each incident described by what happened in the workflow, leaving out project-specific code, data, and names; for a trim candidate, its two word counts and the commits that grew it in the window
 - Any decision or decline it revisits
 - Its origin: the report's path

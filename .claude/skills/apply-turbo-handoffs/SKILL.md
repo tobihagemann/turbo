@@ -28,7 +28,7 @@ Take each handoff's evidence as a record of the incident, and audit its remedy a
 - **Genericity** — strip anything tied to the originating project so the rule states the shared shape alone.
 - **Weight** — weigh how often the new rule would fire against how often it would help.
 
-Output a verdict per lesson as text: apply as proposed, apply adjusted (with the adjusted wording or placement), or drop, each with the reasoning that decided it. Name any lesson that should stay in its target's edition alone, as an intentional divergence recorded in both `claude/CLAUDE.md` and `codex/AGENTS.md`. Be willing to conclude that none of it should ship.
+Output a verdict per lesson as text: apply as proposed, apply adjusted (with the adjusted wording or placement), or drop, each with the reasoning that decided it. Name any lesson that should stay in its target's edition alone, as an intentional divergence recorded in both `claude/docs/edition-divergences.md` and `codex/docs/edition-divergences.md`. Be willing to conclude that none of it should ship.
 
 Close with how to reply: approve the verdicts as they stand, describe what to change, or hold a lesson back for a later session. Then end the turn.
 

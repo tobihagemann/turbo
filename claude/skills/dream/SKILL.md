@@ -1,11 +1,11 @@
 ---
 name: dream
-description: "Consolidate the project's auto memory, move notes that belong in the repo, then offer to clean up .turbo/. Use when the user asks to \"dream\", \"tidy memory\", or \"move memory into the repo\"."
+description: "Consolidate the project's auto memory, move notes into the repo, trim instruction files, and clean up .turbo/. Use when the user asks to \"dream\", \"tidy memory\", or \"move memory into the repo\"."
 ---
 
 # Dream
 
-Consolidate this project's auto memory, move what belongs in the repo, then clear out what `.turbo/` no longer needs.
+Consolidate this project's auto memory, move what belongs in the repo, trim what its instruction files load for no reason, then clear out what `.turbo/` no longer needs.
 
 Text passed with the invocation steers the memory pass: what to look for and how to organize the notes. Every note is still read, and Step 3's and Step 5's conditions for deleting a note hold regardless.
 
@@ -18,8 +18,9 @@ Use `TaskCreate` to create a task for each step:
 3. Consolidate the memory
 4. Run `/route-lessons` skill
 5. Remove moved statements
-6. Clean up `.turbo/`
-7. Report
+6. Trim the instruction files
+7. Clean up `.turbo/`
+8. Report
 
 ## Step 1: Read the Memory
 
@@ -55,13 +56,13 @@ Apply these changes without asking, following the memory conventions from the sy
 
 Before the first edit this step makes to a note, and before deleting one, output its path and its full original text. Output each line of `MEMORY.md` before changing or removing it. Leave every file that is not a note or the index untouched.
 
-When a write or a deletion is refused, continue with the rest and carry what is left to do into Step 7.
+When a write or a deletion is refused, continue with the rest and carry what is left to do into Step 8.
 
 ## Step 4: Run `/route-lessons` Skill
 
 **Skip** when every remaining statement is in conflict with the project, or none remains.
 
-Run the `/route-lessons` skill with each statement in every note, and in every entry `MEMORY.md` holds in full, as a candidate lesson: its note or entry as its origin, and the evidence Step 2 gathered for it. Leave out each statement in conflict with the project; Step 7 reports it for the user to settle.
+Run the `/route-lessons` skill with each statement in every note, and in every entry `MEMORY.md` holds in full, as a candidate lesson: its note or entry as its origin, and the evidence Step 2 gathered for it. Leave out each statement in conflict with the project; Step 8 reports it for the user to settle.
 
 ## Step 5: Remove Moved Statements
 
@@ -69,9 +70,34 @@ Run the `/route-lessons` skill with each statement in every note, and in every e
 
 Remove each statement `/route-lessons` reports as moved from its note, or from its entry when `MEMORY.md` holds it in full. Delete a note left with nothing, and remove an entry held in full that is left with nothing, keeping `MEMORY.md` itself. Make these edits under Step 3's rules for outputting original text, removing links, re-indexing `MEMORY.md`, and refused writes, outputting only the removed statements for a note Step 3 already printed.
 
-## Step 6: Clean Up `.turbo/`
+## Step 6: Trim the Instruction Files
 
-Resolve the repo root with `git rev-parse --show-toplevel`, except inside a linked worktree — where `git rev-parse --git-dir` differs from `--git-common-dir` — in which case use the parent of the common dir. Outside a git repository, use the working directory. When that root has no `.turbo/` directory, continue with Step 7.
+Take the checkout root from `git rev-parse --show-toplevel`, or the working directory outside a git repository.
+
+List the instruction files under that root: each `CLAUDE.md` and each file under `.claude/rules/` that `git ls-files` reports, each `CLAUDE.local.md`, and each file they import with `@`. Keep only files whose real path lies under the root, which leaves out imports and symlinks that reach outside it. When there are none, continue with Step 7.
+
+Read each file and mark each passage that takes one of these shapes, with the edit it calls for:
+
+- **Task-scoped** — needed only while doing one kind of task, such as a list consulted before one operation, and running well past the pointer that would replace it: move it into a file of its own that nothing loads at startup, in the directory where the project keeps such documents or else beside the instruction file, outside `.claude/rules/` and not named `CLAUDE.md`. Leave a one-line pointer that names the path as plain text, without an `@` import, and when to read it. Mark nothing task-scoped in a rules file whose frontmatter `paths:` already scopes it
+- **Reasoning** — the history, evidence, or rationale behind an instruction: cut it to the instruction, keeping any clause that sets which cases the instruction covers or heads off a rationalization the agent would otherwise make
+- **Stale** — names a path, symbol, command, skill, or setting the project defines that no longer exists in it: correct the name when it was renamed or moved; otherwise delete the part that names it, or the whole passage when nothing else in it holds, naming the search that found nothing. A path outside the repo, a gitignored or generated path, or a placeholder is never stale on a repo search alone
+- **Derivable** — repeats a fact the code, a manifest, or a document the file points to already states: delete it, naming that source
+
+Leave every other passage as it stands.
+
+Output a numbered table of the marked passages with the file, the passage's opening words, its shape, the edit, and the words it removes from the file.
+
+Then use `AskUserQuestion`, one question per passage, in number order, filling each call to its four-question limit:
+
+- **Header** — `#<number>`
+- **Question** — the file, the passage's opening words, and what is wrong with it in plain words, ending with "Apply or keep?"
+- **Options** — **Apply (Recommended)** with the edit and the words it removes in its description, then **Keep** with what keeping costs in its description
+
+After each call, make the edits the user chose to apply. Before editing a file git does not track, output the passage's full original text. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that passage again when apply or keep is still open. When a write is refused, carry it into Step 8.
+
+## Step 7: Clean Up `.turbo/`
+
+Resolve the repo root with `git rev-parse --show-toplevel`, except inside a linked worktree — where `git rev-parse --git-dir` differs from `--git-common-dir` — in which case use the parent of the common dir. Outside a git repository, use the working directory. When that root has no `.turbo/` directory, continue with Step 8.
 
 List the top-level entries of `.turbo/` with one command that prints one line per entry: its size and the date of its newest file. Say what each holds from its name and, for a file, its heading. Read the frontmatter `status:` of every plan with one search.
 
@@ -95,15 +121,16 @@ Then use `AskUserQuestion`, one question per entry recommended for deletion, in 
 - **Question** — the entry's name, what it holds, its size and age, ending with "Delete or keep?"
 - **Options** — **Delete (Recommended)** with the reason in its description, then **Keep** with what keeping costs in its description
 
-After each call, delete the entries the user chose to delete. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that entry again when delete or keep is still open. When a deletion is refused, carry it into Step 7.
+After each call, delete the entries the user chose to delete. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that entry again when delete or keep is still open. When a deletion is refused, carry it into Step 8.
 
-## Step 7: Report
+## Step 8: Report
 
 Output what changed:
 
 - **Memory** — each note merged, corrected, or deleted, and each statement removed as covered, with the evidence for it, the dates rewritten, and the index lines added, changed, or removed
 - **Moved out of memory** — each statement removed from its note, with the file it now lives in or the upstream proposal that carries it
 - **Conflicts with the project** — each statement a project file contradicts, with the note and the file, for the user to settle
+- **Instruction files** — each edit applied, with the words it removed, and each passage kept
 - **`.turbo/`** — each entry deleted, with the space freed
 - **Left to do** — each write or deletion that was refused, with the path
 
