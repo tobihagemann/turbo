@@ -61,7 +61,7 @@ Output the drafted proposal as text. Then use `request_user_input` for approval.
 
 Use `update_plan` to track each approved concern, restating any remaining steps of a parent workflow alongside them. Process concerns in order, one concern per issue.
 
-For each concern, run the `$create-issue` skill, filing against `tobihagemann/turbo` rather than the current project's repo. The approved text from Step 2 is the issue body; leave it as approved rather than re-deriving it from conversation context.
+For each concern, run the `$create-issue` skill, filing against `tobihagemann/turbo` rather than the current project's repo. The approved text from Step 2 is the issue body; leave it as approved rather than re-deriving it from conversation context, and embed no captures in it.
 
 Report each issue URL.
 

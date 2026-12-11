@@ -35,7 +35,9 @@ Run the `/github-voice` skill to load writing style rules.
 
 ## Step 3: Draft Title and Body
 
-Draft the title and body. Output them as chat text so the user can review before anything is filed.
+Draft the title and body. When this session already holds screenshots or recordings that show the reported behavior as observed, or the look a feature request proposes, embed the fewest that show it, viewing each screenshot first. Take no new captures. Embed each with inline markdown image syntax at the capture's absolute path, `![<caption>](<absolute path>)`, and give a recording a paragraph of its own.
+
+Output the title and body as chat text so the user can review before anything is filed, followed by the path of each capture that will upload, if any.
 
 ## Step 4: Confirm and Create
 
@@ -52,6 +54,11 @@ gh issue create --title "<TITLE>" --body-file .turbo/issue/<tag>-body.md --label
 ```
 
 Add `--repo <owner>/<repo>` when the issue goes to a repository other than the checkout. Repeat `--label` when the template sets several. Drop `--label` when no existing label fits. Set the issue type with `--type <name>` when a type is asked for or the template declares one; an issue type is a separate feature from a label, so applying a label of the same name leaves the request unmet. Do not set `--assignee` or `--milestone` unless the user explicitly asks.
+
+When the body embeds captures, add one `--attach <absolute path>` per capture. When the command reports a failed upload, act on what it printed, then report which captures the issue went without:
+
+- **No issue URL** — nothing uploaded and no issue exists. Remove the capture embeds, and any text that only introduced them, from the body file and run the command again without `--attach`.
+- **An issue URL** — the issue exists, and its body embeds the captures that did not upload by local path. Fetch the posted body with `gh issue view <ISSUE_URL> --json body --jq .body`, remove each embed still at a local path, write the result to the body file, and apply it with `gh issue edit <ISSUE_URL> --body-file .turbo/issue/<tag>-body.md`.
 
 Then use the TaskList tool and proceed to any remaining task.
 
