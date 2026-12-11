@@ -154,4 +154,6 @@ Carry each verdict into the Verdict column exactly as assessed, Escalate include
 
 For disputed findings, add a callout below the table showing both perspectives. For each finding, indicate scope in the Issue column (e.g., "Pre-existing:" prefix).
 
+Add no prose summary of the verdicts, by area or by verdict, and no question about the Escalate verdicts.
+
 Then use the TaskList tool and proceed to any remaining task.
