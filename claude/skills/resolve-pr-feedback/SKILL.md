@@ -158,15 +158,16 @@ Skip this step when Step 7 pushed no commit. After a push, run it whichever find
 
 Wait for AI re-reviews when an inline thread whose first comment is from an AI-reviewer account as matched in Step 3 came out of Steps 5 through 8 fixed or skipped. For each AI reviewer with such a thread, check whether it is re-reviewing the pushed head commit: a pending review request for it, a queued or in-progress check or workflow run from it on that commit, or a review it already submitted on that commit. Leave `github-advanced-security` out of this check. Repeat the check until each of those reviewers has shown one or has a completed check on that commit, or until 3 minutes have passed since the push.
 
-Then, whether or not that wait ran, wait for the AI reviewers' checks: repeat running `${CLAUDE_SKILL_DIR}/scripts/fetch-pr-data.sh` until `meta.headRefOid` is the pushed commit and each AI-reviewer account as matched in Step 3 that had a check in Step 1's fetch has a completed check, or until 3 minutes have passed since the push. A check is a reviewer's when its `app` or `name` matches the reviewer's login. Then run the script once more, the scan's fetch, and look in its `checks` for a completed check from any AI-reviewer account whose `title` reports that the reviewer skipped the pushed commit, such as a rate limit. For each such reviewer with a comment command that requests a review (`@coderabbitai review` for `coderabbitai`), use `AskUserQuestion` to offer posting that comment on the PR under the user's account:
+Then, whether or not that wait ran, wait for the AI reviewers' checks: repeat running `${CLAUDE_SKILL_DIR}/scripts/fetch-pr-data.sh` until `meta.headRefOid` is the pushed commit and each AI-reviewer account as matched in Step 3 that had a check in Step 1's fetch has a completed check, or until 3 minutes have passed since the push. A check is a reviewer's when its `app` or `name` matches the reviewer's login. Then run the script once more, the scan's fetch, and look in its `checks` for a completed check from any AI-reviewer account whose `title` reports that the reviewer skipped the pushed commit, such as a rate limit. Also count as skipping the pushed commit each AI-reviewer account with a review or conversation comment in the scan's fetch stating that it paused or stopped reviewing the PR, unless one from it that is later, by `updatedAt` for a conversation comment, states that it resumed. For each such reviewer with a comment command that requests a review (`@coderabbitai review` for `coderabbitai`), use `AskUserQuestion` to offer posting that comment on the PR under the user's account:
 
 - **Post when the limit resets** — offer it only when the reviewer's reviews or comments in the scan's fetch state when it will review again and the time taken below is still ahead. Read the bodies from the scan's fetch, never ones fetched earlier, including earlier comments the reviewer has since edited. Take the time from its most recent stated remaining wait, counted from that comment's `updatedAt` and lengthened by one unit of the precision the wait is stated in, such as one minute for a wait in minutes. When none of its reviews or comments states one, take it from an allowance per period, counted from the reviewer's latest review on the PR. Use the Monitor tool with an until-loop that ends at that time. Then post the comment.
 - **Post now** — post the comment.
+- **Resume reviews** — offer it only for a reviewer that paused, when it has a comment command that resumes its reviews (`@coderabbitai resume` for `coderabbitai`). Post that command, then the review comment.
 - **Don't post** — leave the reviewer as it is.
 
 Mark the first option offered recommended.
 
-A reviewer whose comment was posted counts as re-reviewing. Record every other reviewer that skipped the pushed commit, with its check's `title`, for the Step 13 summary.
+A reviewer whose comment was posted counts as re-reviewing. Record every other reviewer that skipped the pushed commit, with its check's `title` or its pause notice, for the Step 13 summary.
 
 When a reviewer is re-reviewing, use the Monitor tool with an until-loop that polls the PR's reviews (`reviews(last: 20) { nodes { author { login } commit { oid } } }`) and runs `${CLAUDE_SKILL_DIR}/scripts/fetch-pr-data.sh` for its `checks`. A reviewer found re-reviewing is finished once either holds:
 
@@ -258,7 +259,7 @@ After processing all items, present a summary grouped by source.
 - Still failing, left for a later run, or unfinished after Step 10's wait (list name and title)
 
 **AI reviewers:**
-- Skipped the pushed commit and not asked for a review (list reviewer and its check's title)
+- Skipped the pushed commit and not asked for a review (list reviewer and its check's title or its pause notice)
 - Asked for a review that had not arrived when Step 10's wait ended (list reviewer)
 - Completed its check on the pushed commit without a review when Step 10's wait ended (list reviewer)
 
