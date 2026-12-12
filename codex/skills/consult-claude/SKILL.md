@@ -29,9 +29,11 @@ When the consultation is a prose rewrite bound by a house style, name the shapes
 
 ## Step 2: Run `$claude-print` Skill
 
-Run the `$claude-print` skill with the assembled question. Default to read-only permissions.
+Run the `$claude-print` skill in consultation mode with the assembled question. Give Claude room to write and test unless the user or task requires read-only work.
 
-For follow-up questions, include Claude's previous answer and the new evidence gathered since then. When the consultation runs until Claude approves, open each follow-up by listing what was already applied, so Claude judges the current state rather than re-reporting findings that are already fixed. When a positive verdict arrives without stating what it rests on, follow up to ask what was inspected and to inspect anything the verdict depends on that it has not yet checked, then apply the same stopping rule to the verdict that follows. Cap the consultation at five turns, counting the initial request. When the fifth verdict is not a positive verdict that states its evidence, carry the outstanding findings into Step 3 as unresolved and state that the consultation ended without approval.
+For each follow-up, run the `$claude-print` skill again in consultation mode, resuming this consultation's session with the new question and any new evidence. If Claude asks for input, answer in that session and restate the output contract. Count every turn toward the five-turn limit, including the initial request and clarifications. At the limit, report any unanswered question as unresolved.
+
+When the consultation runs until Claude approves, open each follow-up by listing what was already applied, so Claude judges the current state rather than re-reporting findings that are already fixed. When a positive verdict arrives without stating what it rests on, follow up to ask what was inspected and to inspect anything the verdict depends on that it has not yet checked, then apply the same stopping rule to the verdict that follows. If turn five ends without a positive verdict supported by evidence, carry the outstanding findings into Step 3 as unresolved and state that the consultation ended without approval.
 
 When the recommendation would violate a documented constraint, follow up rather than discarding or adopting it. Quote the constraint back and ask Claude to argue it out: whether the constraint is sound or was set without the problem Claude identified in view, whether that problem is reachable given code Claude may not have accounted for, and what the best fix that respects the constraint is. Ask it to quantify the exposure rather than assert it, and say that reversing its prior recommendation is acceptable.
 
@@ -42,8 +44,6 @@ When Claude marks a point as not verifiable from the material provided, check th
 ## Step 3: Synthesize
 
 Summarize the useful parts of Claude's response. Cross-reference suggestions with the repository before acting.
-
-When the output holds a question put to you rather than an answer, Claude stopped for input: re-issue the request with that question answered inline and the original output contract restated, rather than synthesizing the question as though it were the answer.
 
 When the consultation rewrote prose rather than answering a question, check the rewrite against the source yourself before adopting it. Treat its own report that the rewrite is faithful as a claim awaiting verification. Verify the source's own factual claims against what they describe, since a rewrite can be faithful to a source that was itself wrong. Read for these drift shapes in the rewrite:
 

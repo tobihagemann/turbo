@@ -81,7 +81,7 @@ npm install -g @anthropic-ai/claude-code
 
 Authenticate Claude Code per its instructions, then verify: `claude --help` should show usage info. `$peer-review` calls Claude in non-interactive print mode through `$claude-print`.
 
-Smoke-test print mode in the current project: `claude -p "hello" < /dev/null` should return a response. If it fails because permissions are required, help the user configure Claude Code for read-only review in this trusted workspace. Do not enable broad write or bypass permissions for peer review — Claude only needs to read the repository and inspect diffs unless a specialized consultation explicitly asks for more.
+Smoke-test print mode in the current project: `claude -p "hello" < /dev/null` should return a response. If it fails because permissions are required, help the user configure Claude Code for read-only review in this trusted workspace. Keep peer review read-only. Separately, `$consult-claude` preapproves shell commands and file edits for experiments by default. Ask for a read-only consultation to opt out.
 
 ### Approve for me (optional)
 

@@ -13,7 +13,7 @@ Identify the 2-5 files most relevant to the problem. Formulate a clear, specific
 
 ## Step 2: Start Session
 
-Run `codex exec` with `-o` to capture the response cleanly. Default to `-s read-only` for safety. Use `-s workspace-write` when the consultation requires running code, inspecting an artifact passed by path, or reading files outside the workspace, and tell Codex to keep any scratch files it writes under `.turbo/`. Pass the same `-s` value on every resume turn of the consultation: a resume turn takes its sandbox from its own command line, and without the flag it falls back to the codex config, where a trusted project runs workspace-write.
+Run `codex exec` with `-o` to capture the response cleanly. Use `-s workspace-write` by default. Tell Codex it can run the software, write helpers, test hypotheses and inspect the results. Keep scratch work under a unique path in `.turbo/` and leave project changes only when requested. When the user or task requires read-only work, substitute `-s read-only` in every command below and tell Codex to leave files untouched. Ask Codex to identify checks it could not run.
 
 Omit `-m`, leaving the consultation on codex's configured model. When the user named a model for this consultation, add `-m <model>` to every `codex exec` command in this skill, resume turns included, and pass the name verbatim.
 
@@ -34,7 +34,7 @@ Substitute the printed value for `<prefix>` in every later command of this consu
 Number the `-o` file by turn — `<prefix>-1.txt` for the first, `<prefix>-2.txt` for the next, and so on. A turn that reuses the previous turn's path finds that turn's complete answer waiting there, so a read landing before the current turn finishes returns the wrong answer with nothing to mark it as stale.
 
 ```bash
-codex exec --skip-git-repo-check -s read-only -o "<prefix>-1.txt" "<question>" < /dev/null
+codex exec --skip-git-repo-check -s workspace-write -o "<prefix>-1.txt" "<question>" < /dev/null
 ```
 
 ### Prompt Shaping
@@ -78,7 +78,7 @@ Keep prompts compact, with tight output contracts. One clear task per Codex turn
 For context that does not belong in the argument, write a context file with the Write tool and pipe it via stdin. The prompt stays as the argument, context pipes in as `<stdin>` automatically:
 
 ```bash
-cat "<prefix>-ctx.txt" | codex exec --skip-git-repo-check -s read-only -o "<prefix>-1.txt" "<question>"
+cat "<prefix>-ctx.txt" | codex exec --skip-git-repo-check -s workspace-write -o "<prefix>-1.txt" "<question>"
 ```
 
 A `cat` that fails does not stop the run: codex executes on the bare prompt, burns the full timeout, and returns nothing. Read the stderr chrome for the `cat` error rather than waiting on the `-o` file.
@@ -86,7 +86,7 @@ A `cat` that fails does not stop the run: codex executes on the bare prompt, bur
 Route text you did not author through this channel whatever its size — a diff, file contents, a code comment, a plan or spec, third-party feedback, command output. Write the context file with the Write tool so nothing is interpreted on the way in. Keep backticks, `$`, and straight double quotes out of the quoted argument even in text you wrote: the first two stay live inside it, and a double quote ends it. When the prompt itself must carry any of them, as when it quotes a title or a passage, write the whole prompt and its context to one file with the Write tool and pass `-`, so stdin is the entire prompt:
 
 ```bash
-cat "<prefix>-prompt.txt" | codex exec --skip-git-repo-check -s read-only -o "<prefix>-1.txt" -
+cat "<prefix>-prompt.txt" | codex exec --skip-git-repo-check -s workspace-write -o "<prefix>-1.txt" -
 ```
 
 Parse the `session id:` line from the CLI output. This UUID is needed for follow-up turns.
@@ -115,13 +115,13 @@ If no follow-up is needed, skip to the Synthesize step.
 Resume the session with the parsed session ID (not `--last`, which is unsafe for parallel use). `<turn>` continues the count from Step 2, so the first follow-up writes `<prefix>-2.txt`:
 
 ```bash
-codex exec --skip-git-repo-check -s read-only -o "<prefix>-<turn>.txt" resume <session-id> "<follow-up question>" < /dev/null
+codex exec --skip-git-repo-check -s workspace-write -o "<prefix>-<turn>.txt" resume <session-id> "<follow-up question>" < /dev/null
 ```
 
 When the follow-up carries text you did not author, or backticks, `$`, or straight double quotes, write it to a file with the Write tool and pass `-` so the prompt is read from stdin instead:
 
 ```bash
-cat "<prefix>-followup.txt" | codex exec --skip-git-repo-check -s read-only -o "<prefix>-<turn>.txt" resume <session-id> -
+cat "<prefix>-followup.txt" | codex exec --skip-git-repo-check -s workspace-write -o "<prefix>-<turn>.txt" resume <session-id> -
 ```
 
 With `-`, stdin is the whole prompt rather than a `<stdin>` block appended to an argument, so instruction and context share the one file. Leave off `< /dev/null` here — the pipe supplies stdin, and `cat` sends EOF.
