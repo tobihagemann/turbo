@@ -5,7 +5,7 @@ description: "Ship an approved split plan as one branch and PR per change group,
 
 # Split and Ship
 
-Ship an approved split plan so each change group becomes its own reviewable unit, either as a separate branch and PR or as a sequential commit on the current branch.
+Ship an approved split plan so each change group becomes its own reviewable unit, either as a separate branch and PR or as a sequential commit on one branch.
 
 ## Task Tracking
 
@@ -13,7 +13,7 @@ At the start, use `update_plan` to track each phase, restating any remaining ste
 
 1. Verify the groups and choose a shipping path
 2. Ship as separate branches and PRs (if chosen)
-3. Ship as commits on the current branch (if chosen)
+3. Ship as commits on one branch (if chosen)
 
 ## Step 1: Verify the Groups and Choose a Shipping Path
 
@@ -34,14 +34,16 @@ Sample the prevailing workflow from recent default-branch history (`git log --fi
 Output a one-line summary of the detected state as text. Then use `request_user_input` to choose how to ship the groups:
 
 - **Separate branches and PRs** — one branch and PR per group (Step 2)
+- **Commit groups into one PR** — one commit per group on one branch, then push and open a single PR; say "update the PR" when the current branch has an open PR, and on the default branch create a feature branch first (Step 3)
 - **Commit each group and push** — one commit per group on the current branch, then push (Step 3)
-- **Commit each group only** — one commit per group on the current branch, no push (Step 3)
+
+Name **Commit each group only** in the question as available through a freeform answer: one commit per group on the current branch, no push (Step 3). Take a freeform answer asking for it as that option.
 
 Inside a linked worktree (where `git rev-parse --git-dir` differs from `--git-common-dir`), on a branch with no upstream and in a direct-commit history, offer **Commit each group and push to `<default-branch>`** in place of **Commit each group and push**: one commit per group on the current branch, rebased onto `origin/<default-branch>` and pushed to `<default-branch>` (Step 3).
 
-Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs; a direct-commit history recommends committing each group and pushing.
+Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs, or one PR when each group builds on the one before and they ship as one feature; a direct-commit history recommends committing each group and pushing.
 
-If the user declines (chooses the free-form "Other" option or asks to abort), leave the changes staged and do not commit.
+If the user declines (gives a free-form answer that names no shipping path, or asks to abort), leave the changes staged and do not commit.
 
 ## Step 2: Ship as Separate Branches and PRs
 
@@ -82,9 +84,9 @@ Once a handed-over PR is posted, take the groups it held through the same four s
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
-## Step 3: Ship as Commits on the Current Branch
+## Step 3: Ship as Commits on One Branch
 
-Take this step only when the user chose to commit each group. This path stays on the current branch and creates no branches or PRs.
+Take this step only when the user chose to commit each group. When the chosen option creates a PR and the current branch is the default branch, suggest a branch name based on the groups, use `request_user_input` to confirm or adjust it, and create and switch to it with `git checkout -b <branch-name>`. Otherwise this path stays on the current branch.
 
 ### Choose the commit mode
 
@@ -120,7 +122,8 @@ For each group:
 1. If the chosen option is **Commit each group and push to `<default-branch>`**, run `git fetch origin <default-branch>`. When `git merge-base --is-ancestor origin/<default-branch> HEAD` fails, rebase onto it: `git rebase --autostash origin/<default-branch>` in index mode, `git rebase origin/<default-branch>` in isolated mode. When the rebase stops on a conflict, leave it stopped and use `request_user_input` to offer resolving the conflict and continuing with `git rebase --continue`, or aborting with `git rebase --abort` and keeping the commits on the branch unpushed. When it fails without stopping, report its output and keep the commits unpushed. When it reports that applying the autostash resulted in conflicts, report the conflicted files and the autostash entry in `git stash list` that still holds those changes. Otherwise push with `git push origin HEAD:<default-branch>`. When the push is rejected because the default branch moved, repeat the fetch, rebase, and push, at most twice, then report the rejection and keep the commits unpushed.
 2. If the chosen option is **Commit each group and push**, push the current branch's remote (`git push`).
 3. In isolated mode, drop the stash entry whose commit is `<stash>`, looking up its current `stash@{n}` with `git stash list --format='%gd %H %s'`. When no entry carries that commit, drop nothing and report it
-4. Output a summary table: group name and commit subject
+4. If the chosen option is **Commit groups into one PR**, push the current branch: `git push`, or `git push -u origin <branch>` for a branch with no upstream. Then run the `$pr` skill.
+5. Output a summary table: group name and commit subject. When a PR was created or updated, follow it with the PR URL, or with the handed-over body file path when the PR was not posted.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
