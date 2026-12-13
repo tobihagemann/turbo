@@ -29,7 +29,7 @@ Detect the repository state:
 - Current branch name, and whether it tracks an upstream
 - Whether an open PR exists for the current branch (`gh pr view --json state`); a closed or merged one counts as none
 
-Sample the prevailing workflow from recent default-branch history (`git log --first-parent origin/<default-branch> -n 30 --pretty=%s`): judge whether changes mostly land through pull requests (merge-PR commits or `(#N)`-suffixed squash commits) or are committed directly to the default branch.
+Sample the prevailing workflow from recent default-branch history (`git log --first-parent origin/<default-branch> -n 30 --pretty=%s`): judge whether changes mostly land through pull requests (merge-PR commits or `(#N)`-suffixed squash commits) or are committed directly to the default branch. When the sample holds both kinds and PR-landed commits do not dominate, the history is mixed. When the sample shows only direct commits, run `gh pr list --state merged --base <default-branch> --limit 10`: merged pull requests make the history mixed.
 
 Output a one-line summary of the detected state as text. Then use `AskUserQuestion` to choose how to ship the groups:
 
@@ -38,9 +38,9 @@ Output a one-line summary of the detected state as text. Then use `AskUserQuesti
 - **Commit each group and push** — one commit per group on the current branch, then push (Step 3)
 - **Commit each group only** — one commit per group on the current branch, no push (Step 3)
 
-Inside a linked worktree (where `git rev-parse --git-dir` differs from `--git-common-dir`), on a branch with no upstream and in a direct-commit history, offer **Commit each group and push to `<default-branch>`** in place of **Commit each group and push**: one commit per group on the current branch, rebased onto `origin/<default-branch>` and pushed to `<default-branch>` (Step 3).
+Inside a linked worktree (where `git rev-parse --git-dir` differs from `--git-common-dir`), on a branch with no upstream and in a direct-commit or mixed history, offer **Commit each group and push to `<default-branch>`** in place of **Commit each group and push**: one commit per group on the current branch, rebased onto `origin/<default-branch>` and pushed to `<default-branch>` (Step 3).
 
-Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs, or one PR when each group builds on the one before and they ship as one feature; a direct-commit history recommends committing each group and pushing.
+Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs, or one PR when each group builds on the one before and they ship as one feature; a direct-commit history recommends committing each group and pushing. In a mixed history, mark no option recommended, and give in the one-line summary the sample's counts of PR-landed and direct commits, or, when the sample held only direct commits, the number of merged pull requests `gh pr list` found.
 
 If the user declines (chooses the free-form "Other" option or asks to abort), leave the changes staged and do not commit.
 

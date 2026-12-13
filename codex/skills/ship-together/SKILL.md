@@ -29,7 +29,7 @@ Detect the repository state:
 - Current branch name, and whether it tracks an upstream
 - Whether an open PR exists for the current branch (`gh pr view --json state`); a closed or merged one counts as none
 
-Sample the prevailing workflow from recent default-branch history (`git log --first-parent origin/<default-branch> -n 30 --pretty=%s`): judge whether changes mostly land through pull requests (merge-PR commits or `(#N)`-suffixed squash commits) or are committed directly to the default branch. When direct commits dominate the sample, the history is mixed if any PR-landed commit appears among them. When the sample shows only direct commits, run `gh pr list --state merged --base <default-branch> --limit 10`: merged pull requests make the history mixed.
+Sample the prevailing workflow from recent default-branch history (`git log --first-parent origin/<default-branch> -n 30 --pretty=%s`): judge whether changes mostly land through pull requests (merge-PR commits or `(#N)`-suffixed squash commits) or are committed directly to the default branch. When the sample holds both kinds and PR-landed commits do not dominate, the history is mixed. When the sample shows only direct commits, run `gh pr list --state merged --base <default-branch> --limit 10`: merged pull requests make the history mixed.
 
 Output a one-line summary of the detected state as text. Then use `request_user_input` to choose how to proceed, offering these options:
 
@@ -39,7 +39,7 @@ Output a one-line summary of the detected state as text. Then use `request_user_
 
 Inside a linked worktree (where `git rev-parse --git-dir` differs from `--git-common-dir`), on a branch with no upstream and in a direct-commit or mixed history, offer **Commit and push to `<default-branch>`** in place of **Commit and push**: commit, rebase onto `origin/<default-branch>`, and push to `<default-branch>`.
 
-Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: when the current branch already has an open PR, recommend updating it; otherwise follow the prevailing workflow — recommend the PR path for a PR-based history, or commit and push for a direct-commit history. In a mixed history, recommend the PR path for a change that spans many files or adds or changes a public interface, and commit and push otherwise, naming the deciding factor in the recommended option's description.
+Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: when the current branch already has an open PR, recommend updating it; otherwise follow the prevailing workflow — recommend the PR path for a PR-based history, or commit and push for a direct-commit history. Without an open PR on the current branch, in a mixed history, mark no option recommended, and give in the one-line summary the sample's counts of PR-landed and direct commits, or, when the sample held only direct commits, the number of merged pull requests `gh pr list` found.
 
 If the user declines (chooses the free-form "Other" option or asks to abort), leave the changes staged and do not commit.
 
