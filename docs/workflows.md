@@ -16,7 +16,7 @@ You start with the change you want, typed after `/turbo:plan`. It weighs the cha
 
 The agreed change gets made. [`/implement`](../claude/skills/implement/SKILL.md) loads [`/code-style`](../claude/skills/code-style/SKILL.md) plus any skills that match the work, applies the change, runs the checks a plan names, and smoke tests a user-facing change in the live app. A plan file is built by [`/implement-plan`](../claude/skills/implement-plan/SKILL.md) in a fresh session.
 
-In the Claude Code edition, `/implement-plan` projects how much of the context window reading the plan's files will take before it reads most of them. Above a quarter of the window it shows you the figure and asks how to implement: in this session, which then likely needs a compaction before QA, or through one fresh subagent per plan step, each checked by the session before the next one starts.
+In the Claude Code edition, `/implement-plan` projects how much of the context window reading the plan's files will take before it reads most of them. Above a quarter of the window it shows you the figure and asks how to implement: in this session, which then likely needs a compaction before QA, or through one fresh subagent per plan step, each checked by the session before the next one starts. When a step raises a question about how something looks or behaves, you can have it prototyped before you answer.
 
 ### Try
 

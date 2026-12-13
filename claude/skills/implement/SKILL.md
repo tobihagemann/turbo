@@ -51,7 +51,7 @@ When it reports, stop it with `TaskStop` on its agent ID, which also ends any ba
 
 - Make a small correction in this session.
 - Give larger rework, or a block this session can clear, to a new subagent for the same Implementation Step, passing along what the first one reported.
-- Take a block or a deviation that changes what the plan delivers to the user with `AskUserQuestion`, and carry out the answer through one of the two routes above.
+- Take a block or a deviation that changes what the plan delivers to the user with `AskUserQuestion`, and carry out the answer through one of the two routes above. When that question turns on how a surface looks or an interaction behaves, and an answer in prose would leave the user guessing, add a **Prototype it first** option and hold the concrete options to three so the question stays within the four-option limit. It runs the `/prototype` skill on that unknown, then asks the question again with the prototype in hand.
 - Carry a gap that a later Implementation Step's work closes into that step: name it in that step's prompt, and confirm it closed when reviewing what that step changed.
 
 Mark the Implementation Step's task completed once nothing is left open.
@@ -92,7 +92,7 @@ When no plan file governs the work, use `AskUserQuestion` to offer three options
 - **Quick close** — run the `/quick-finalize` skill
 - **Stop here** — leave the change as-is
 
-Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. Mark **Quick close** recommended when the checks or the user's hands-on try cover the change's material risks. Otherwise mark no option recommended.
+Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. A risky area alone, such as payment, security, or code every user runs, does not name one: name the input, state, or sequence that fails, and why neither the user's hands-on try nor the Quick close checks would reach it. Mark **Quick close** recommended when the checks or the user's hands-on try cover the change's material risks. Otherwise mark no option recommended.
 
 Then use the TaskList tool and proceed to any remaining task.
 
