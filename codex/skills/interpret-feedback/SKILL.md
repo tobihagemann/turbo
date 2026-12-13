@@ -39,6 +39,7 @@ Spawn a Codex sub-agent and instruct it to read and follow `$peer-review` from t
 - **Material** — the listed third-party feedback items and their surrounding context.
 - **Task** — for each item, determine what the author most likely wants changed and why, whether the suggestion is technically sound, and where the phrasing is ambiguous enough to support multiple valid readings.
 - **Skepticism guidance** — do not take feedback at face value. Check whether the author's stated concern matches the code reality. Look for cases where the reviewer misread the code, confused two similar constructs, or applied a general rule that does not fit this specific context.
+- **Path limits** — any paths the user limited this work to or excluded from it.
 - **Output format** — for each feedback item, return:
   1. Intent — what the author most likely wants changed and why (one to two sentences)
   2. Correctness — whether the suggestion is technically sound. If not, explain what the reviewer likely misunderstood, with evidence from the code
