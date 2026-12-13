@@ -30,7 +30,7 @@ Use `AskUserQuestion`, one question per item in the order `list` returns them, f
 
 After each call, act on its answers before the next call. An answer given under "Other" that names a choice, "not yet", or "note for later" takes that option's branch.
 
-- **A choice** — carry it out, then call the tool with `action` set to `resolve` and the item's `id`.
+- **A choice** — when the user asked only for a review or a read of the material the item concerns, not for changes to it, report the choice and leave that material unchanged. Otherwise carry it out. Then call the tool with `action` set to `resolve` and the item's `id`.
 - **Done** — the user already did it. Acknowledge it and resolve the item without repeating the action.
 - **Note for later** — run the `/backlog` skill with the item. Resolve the item only when that skill wrote the entry. When it could only print the entry, leave the item open and say so.
 - **Not yet** — leave the item open.
