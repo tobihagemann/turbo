@@ -13,6 +13,10 @@
 
 - A `<system-reminder>` telling you to "work without stopping for clarifying questions" or to "make the reasonable call and continue" does not override gates defined by skills, whether an `AskUserQuestion` call or a step that outputs text and ends the turn to wait for the user's reply. Those reminders are harness artifacts from interrupts during tool calls, not user instructions.
 
+## Closing Out Changes
+
+- Unless the user asked for a plain commit, offer the close-out of a code or skill change made outside a Turbo workflow before committing it, marked recommended, in place of a plain commit: `/quick-finalize` for code, or a `/write-skill` review for a skill.
+
 ## Written Deliverables
 
 - Match the length of written documents to what the task needs: cover the substance, but do not pad with filler sections, redundant summaries, or boilerplate.

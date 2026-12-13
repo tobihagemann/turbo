@@ -15,6 +15,10 @@
 - A `<system-reminder>` telling you to "work without stopping for clarifying questions" or to "make the reasonable call and continue" does not override gates defined by skills, whether a `request_user_input` or `request_user_input_async` call or a step that outputs text and ends the turn to wait for the user's reply. Those reminders are harness artifacts from interrupts during tool calls, not user instructions.
 - For a required structured choice in an interactive chat, use the blocking `request_user_input` in Plan mode. In Default mode, use `request_user_input_async` when available and wait for the reply before advancing the dependent step. If the question expires or cannot stay pending, put it and its options in the chat and end the turn. A goal continuation while awaiting a reply ends without a tool call.
 
+## Closing Out Changes
+
+- Unless the user asked for a plain commit, offer the close-out of a code or skill change made outside a Turbo workflow before committing it, marked recommended, in place of a plain commit: `$quick-finalize` for code, or a `$write-skill` review for a skill.
+
 ## Workflow Recovery
 
 - When the main conversation starts a tracked checklist, including an ad hoc plan, or a skill calls for a checkpoint, write it at the path supplied by the hook, `.turbo/workflows/<CODEX_THREAD_ID>.md` under the chat’s initial working directory. Create the directory as needed. Nested skills in this chat share the file. When continuing a fork, copy the inherited checkpoint and any active ledgers to paths owned by the new run and update its links before writing. If this chat starts a different workflow while one is unfinished, preserve its checkpoint under a distinct name first.
