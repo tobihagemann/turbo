@@ -8,6 +8,8 @@ Also audit removed behavior: when the change deletes a line or block, identify t
 
 Also trace call sites: for each function, method, or exported symbol the change modifies, search for its callers and check whether the change breaks any of them — a new precondition, a changed return shape or nullability, a newly thrown error, a different ordering or timing dependency. Check the other direction too: a parallel change elsewhere in the same changeset can make an existing call unsafe.
 
+Also sweep sibling paths: when the change adds or alters a guard, a field, a cleanup, or error or state handling on one branch, path, or call site, find the siblings that reach the same outcome or handle the same concern, in changed and unchanged lines alike, and confirm each one gets the same treatment or has a reason not to.
+
 ## Determination Criteria
 
 Flag an issue only when ALL of these hold:

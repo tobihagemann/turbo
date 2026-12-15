@@ -1,6 +1,6 @@
 ---
 name: implement-findings
-description: "Implement evaluated findings: apply the accepted fixes, then close out with full or quick QA. Use when the user asks to \"implement findings\" or \"resolve findings\"."
+description: "Implement evaluated findings: apply the accepted fixes, then close out with full QA, a review of the fixes, or quick QA. Use when the user asks to \"implement findings\" or \"resolve findings\"."
 ---
 
 # Implement Findings
@@ -13,7 +13,11 @@ At the start, use `TaskCreate` to create a task for each step:
 
 1. Run `/code-style` skill
 2. Run `/apply-findings` skill
-3. Close out the change
+3. Choose the close-out
+4. Run `/review-code` skill
+5. Run `/evaluate-findings` skill
+6. Run `/apply-findings` skill on the review findings
+7. Close out the change
 
 ## Step 1: Run `/code-style` Skill
 
@@ -21,15 +25,38 @@ Run the `/code-style` skill to load existence, reuse, mirror, and symmetry rules
 
 ## Step 2: Run `/apply-findings` Skill
 
-Run the `/apply-findings` skill on the evaluated findings.
+Capture `git status --short` and run `git stash create`, which snapshots the working tree without changing it and prints nothing when the tree is clean. Then run the `/apply-findings` skill on the evaluated findings.
 
-## Step 3: Close Out the Change
+## Step 3: Choose the Close-Out
 
-If no changes were made, skip this step.
+If no changes were made, mark this step and Steps 4 through 7 completed, then use the TaskList tool and proceed to any remaining task.
 
 Use `AskUserQuestion` to choose how to close out the change:
 
-- **Full QA** — run the `/finalize` skill
-- **Quick close** — run the `/quick-finalize` skill
+- **Full QA** — run the full review loop and ship
+- **Review fixes** — review only the fixes once for correctness, then quick close
+- **Quick close** — simplify, run checks, smoke test, and ship
+
+Mark **Full QA** recommended when a fix reworks a design or widens the change past what the findings asked for, such as a pre-existing defect the user chose to fix. Otherwise mark **Review fixes** recommended when any fix changes behavior rather than only tests, comments, naming, or formatting. Otherwise mark **Quick close** recommended.
+
+Unless the user picked **Review fixes**, mark Steps 4 through 6 completed.
+
+## Step 4: Run `/review-code` Skill
+
+Run the `/review-code` skill with the `correctness` type, scoped to `git diff <snapshot>` with the snapshot Step 2 captured, or `git diff HEAD` when it printed nothing, plus each untracked file `git status --short` now lists that the capture did not. Supply each finding Step 2 handled as the already-adjudicated list, one line each: the finding, its outcome (an escalated one carries the user's resolution), and the recorded reason.
+
+When the review returns no findings, mark Steps 5 and 6 completed.
+
+## Step 5: Run `/evaluate-findings` Skill
+
+Run the `/evaluate-findings` skill on the review findings.
+
+## Step 6: Run `/apply-findings` Skill on the Review Findings
+
+Run the `/apply-findings` skill on the evaluated review findings.
+
+## Step 7: Close Out the Change
+
+When the user picked **Full QA**, run the `/finalize` skill. Otherwise, run the `/quick-finalize` skill.
 
 Then use the TaskList tool and proceed to any remaining task.
