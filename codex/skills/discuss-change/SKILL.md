@@ -97,6 +97,7 @@ When the Outcomes or Bounds rows matter for the task, or the request asks for th
 - Keep each option's description to the decision being asked and its trade-off. When an option would also commit to a design choice the question does not ask about, ask that choice on its own when its options differ in what the person using the software gets, and otherwise make it on technical merit and state it in the shape Step 4 confirms.
 - When the user says "you decide," make the call and explain why.
 - Probe short answers before moving on.
+- Ask nothing about how the work lands, such as one PR or several, commit grouping, or landing order, and record no open question or deferred note about it. Settle sequencing forced by an external gate under the Scope cut row.
 - Before closing the discussion, hold each decision resolved in Step 2 or earlier in this step against the shape as it now stands: re-read what its chosen option was described as doing. Where a description no longer holds, name the claim that fails and re-ask that decision.
 - Stop once the shape is clear or the user signals readiness.
 
