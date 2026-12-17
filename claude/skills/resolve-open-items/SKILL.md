@@ -13,6 +13,8 @@ Call the `mcp__turbo__open-items` tool with `action` set to `list`. When it answ
 
 ## Step 2: Settle Each Item
 
+Skip an item whose line or detail makes it wait on a date or event that has not come yet, leaving it open. Establish whether it has come from the current date, from earlier answers, or by running a check this session can run. When only the user knows, ask about the item.
+
 Use `AskUserQuestion`, one question per item in the order `list` returns them, filling each call to its four-question limit:
 
 - **Header** — `#<id>`
@@ -37,8 +39,8 @@ After each call, act on its answers before the next call. An answer given under 
 - **Get a second opinion** — run the `/consult-codex` skill. On a technical choice, ask for the soundest choice on technical merit alone, independent of how closely it conforms to the original scope, and carry any scope cost back with the answer. On a question of product intent, ask what each choice commits to, what reversing it costs, and what the prevailing convention is. Then ask about that item again with the answer in hand.
 - **An instruction or a question** — act on it. When that settles the item or makes it moot, resolve it. Ask about it again only while it stays open.
 
-Before the next call, resolve any unasked item that earlier answers settled or made moot, and leave it out of the call. Repeat until no item remains to ask. Then call the tool with `list` again, and settle any item it shows that this walk has not asked about, except an action this walk itself added, which stays open.
+Before the next call, resolve any unasked item that earlier answers settled or made moot, and leave it out of the call. Repeat until no item remains to ask. Then call the tool with `list` again, and settle any item it shows that this walk has not asked about, except an action this walk itself added and an item still waiting on its date or event, which stay open.
 
 ## Step 3: Report
 
-Output, by `#<id>`, what was settled and what stays open. Then use the TaskList tool and proceed to any remaining task.
+Output, by `#<id>`, what was settled and what stays open, with what each skipped item waits for. Then use the TaskList tool and proceed to any remaining task.
