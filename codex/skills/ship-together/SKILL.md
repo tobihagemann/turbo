@@ -37,11 +37,11 @@ Output a one-line summary of the detected state as text. Then use `request_user_
 - **Commit and push** — commit, then push to the current branch's remote
 - **Commit only** — commit the staged changes, do not push
 
-Inside a linked worktree (where `git rev-parse --git-dir` differs from `--git-common-dir`), on a branch with no upstream and in a direct-commit or mixed history, offer **Commit and push to `<default-branch>`** in place of **Commit and push**: commit, rebase onto `origin/<default-branch>`, and push to `<default-branch>`.
+On a branch other than the default branch that has no upstream, in a direct-commit or mixed history, offer **Commit and push to `<default-branch>`** in place of **Commit and push**: commit, rebase onto `origin/<default-branch>`, and push to `<default-branch>`. When `git log --oneline origin/<default-branch>..HEAD` lists commits already on the branch, name them in its description as landing too. Outside a linked worktree (where `git rev-parse --git-dir` and `--git-common-dir` name the same directory), say in its description that the checkout then switches to `<default-branch>` and the branch is deleted. Name pushing the branch itself in the question as available through a freeform answer, and take an answer asking for it as **Commit and push**.
 
 Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: when the current branch already has an open PR, recommend updating it; otherwise follow the prevailing workflow — recommend the PR path for a PR-based history, or commit and push for a direct-commit history. Without an open PR on the current branch, in a mixed history, mark no option recommended, and give in the one-line summary the sample's counts of PR-landed and direct commits, or, when the sample held only direct commits, the number of merged pull requests `gh pr list` found.
 
-If the user declines (chooses the free-form "Other" option or asks to abort), leave the changes staged and do not commit.
+If the user declines (asks to abort, or gives a free-form "Other" answer that names no way to ship), leave the changes staged and do not commit.
 
 ## Step 2: Branch (if Needed)
 
@@ -72,7 +72,7 @@ If the chosen option updates the PR, run the `$pr` skill.
 
 ## Step 7: Push (if Requested)
 
-If the chosen option is **Commit and push to `<default-branch>`**, run `git fetch origin <default-branch>`, then `git rebase --autostash origin/<default-branch>`. When the rebase stops on a conflict, leave it stopped and use `request_user_input` to offer resolving the conflict and continuing with `git rebase --continue`, or aborting with `git rebase --abort` and keeping the commits on the branch unpushed. When `git status --short` lists unmerged paths after the rebase, restoring the autostash conflicted: report those paths and the stash entry that holds the changes, and leave the commits unpushed. Otherwise push with `git push origin HEAD:<default-branch>`. When the push is rejected because the default branch moved, repeat the fetch, rebase, and push, at most twice, then report the rejection and keep the commits unpushed.
+If the chosen option is **Commit and push to `<default-branch>`**, run `git fetch origin <default-branch>`, then `git rebase --autostash origin/<default-branch>`. When the rebase stops on a conflict, leave it stopped and use `request_user_input` to offer resolving the conflict and continuing with `git rebase --continue`, or aborting with `git rebase --abort` and keeping the commits on the branch unpushed. When it fails without stopping, report its output and keep the commits unpushed. When `git status --short` lists unmerged paths after the rebase, restoring the autostash conflicted: report those paths and the stash entry that holds the changes, and leave the commits unpushed. Otherwise push with `git push origin HEAD:<default-branch>`. When the push is rejected because the default branch moved, repeat the fetch, rebase, and push, at most twice, then report the rejection and keep the commits unpushed. Once the push lands outside a linked worktree, fast-forward the local default branch with `git fetch . HEAD:<default-branch>`, then run `git switch <default-branch>` and `git branch -d <branch>`. When one of them fails, run no further cleanup command, report the failure and the branch the checkout is on, and continue with the next step.
 
 Otherwise, if the chosen option includes pushing, push to the current branch's remote:
 
