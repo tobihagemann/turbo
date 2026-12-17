@@ -15,7 +15,7 @@
 
 ## Closing Out Changes
 
-- Unless the user asked for a plain commit, offer the close-out of a code or skill change made outside a Turbo workflow before committing it, marked recommended, in place of a plain commit: `/quick-finalize` for code, or a `/write-skill` review for a skill.
+- Unless the user asked for a plain commit, before committing a code or skill change that no Turbo workflow has closed out or will close out, such as one in a second repository, offer its close-out, marked recommended, in place of a plain commit: `/quick-finalize` for code, or a `/write-skill` review for a skill.
 
 ## Written Deliverables
 
