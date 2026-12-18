@@ -37,7 +37,7 @@ When the consultation runs until Claude approves, open each follow-up by listing
 
 When the recommendation would violate a documented constraint, follow up rather than discarding or adopting it. Quote the constraint back and ask Claude to argue it out: whether the constraint is sound or was set without the problem Claude identified in view, whether that problem is reachable given code Claude may not have accounted for, and what the best fix that respects the constraint is. Ask it to quantify the exposure rather than assert it, and say that reversing its prior recommendation is acceptable.
 
-When the recommendation is conditional on a check not yet run that this session can run, run it before refining anything that depends on it, and open any follow-up with its result.
+When the recommendation, or the answer's ruling out or ranking down of another option, rests on a check that this session can run and that is unrun, inconclusive, or blocked, run it before presenting the recommendation as settled or refining anything that depends on it, and open any follow-up with its result.
 
 When Claude marks a point as not verifiable from the material provided, check the complete source before following up, and quote the passage that settles it in the follow-up rather than arguing the point. When no passage settles it, the point stands.
 
