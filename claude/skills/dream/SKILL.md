@@ -82,6 +82,8 @@ Read each file and mark each passage that takes one of these shapes, with the ed
 - **Reasoning** — the history, evidence, or rationale behind an instruction: cut it to the instruction, keeping any clause that sets which cases the instruction covers or heads off a rationalization the agent would otherwise make
 - **Stale** — names a path, symbol, command, skill, or setting the project defines that no longer exists in it: correct the name when it was renamed or moved; otherwise delete the part that names it, or the whole passage when nothing else in it holds, naming the search that found nothing. A path outside the repo, a gitignored or generated path, or a placeholder is never stale on a repo search alone
 - **Derivable** — repeats a fact the code, a manifest, or a document the file points to already states: delete it, naming that source
+- **Emphasis** — raises a rule above a plain statement with all-caps markers such as IMPORTANT, MUST, or NEVER, or asks for effort, such as "think hard" or "be thorough": restate the rule as a plain sentence, and delete a request for effort that carries no rule of its own
+- **Mechanical** — states a rule for the project's code that a tool can decide from the code alone, such as a fixed pattern, a banned call, an import shape, or a file-location rule: when an existing linter rule, hook, or CI job already enforces it, delete it, naming that check; otherwise keep it and run the `/backlog` skill with it as a deterministic check, naming the tool it goes into, the existing violations it must clear to block new occurrences, and the fix its error message names. Leave an unenforced rule unmarked when the backlog already holds an entry for its check
 
 Leave every other passage as it stands.
 
@@ -130,7 +132,7 @@ Output what changed:
 - **Memory** — each note merged, corrected, or deleted, and each statement removed as covered, with the evidence for it, the dates rewritten, and the index lines added, changed, or removed
 - **Moved out of memory** — each statement removed from its note, with the file it now lives in or the upstream proposal that carries it
 - **Conflicts with the project** — each statement a project file contradicts, with the note and the file, for the user to settle
-- **Instruction files** — each edit applied, with the words it removed, and each passage kept
+- **Instruction files** — each edit applied, with the words it removed, each backlog entry filed for a deterministic check, and each passage kept
 - **`.turbo/`** — each entry deleted, with the space freed
 - **Left to do** — each write or deletion that was refused, with the path
 

@@ -30,6 +30,16 @@ The agent asks before changing user-level configuration. Setup touches:
 
 The [Claude Code setup](../claude/SETUP.md) and [Codex setup](../codex/SETUP.md) guides list every step.
 
+## Permission Rules
+
+Deny rules that block irreversible git and GitHub commands also block a few Turbo steps:
+
+- `gh pr merge`: [`/land-pr`](../claude/skills/land-pr/SKILL.md) merges only after you pick a merge method. Denied, it can't merge, and you merge yourself.
+- `git checkout -- <file>`: [`/polish-code`](../claude/skills/polish-code/SKILL.md) restores each file it mutates to test your tests, and [`/split-and-ship`](../claude/skills/split-and-ship/SKILL.md) resets the working tree between groups. Both first save what they restore from.
+- `git restore --staged`: [`/split-and-ship`](../claude/skills/split-and-ship/SKILL.md) stages each group from a saved snapshot.
+
+Allow these forms if you deny the broader patterns, or expect those steps to fail.
+
 ## Works Best With
 
 Turbo builds on infrastructure your project already has:
