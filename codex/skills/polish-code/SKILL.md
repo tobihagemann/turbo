@@ -33,7 +33,7 @@ At the start of every invocation, before `$stage` runs in Step 1, resolve the le
 
 Record `Loop ledger: <absolute ledger path>` in the workflow checkpoint. On recovery, honor the recorded verdicts and resume the interrupted step of the current iteration.
 
-When continuing a ledger, resume an unfinished iteration at its next action. If the last iteration records a stop, finish reporting it and close the ledger. If it calls for a re-run, start the next iteration. Use the most recent `$review-code` diff command the ledger records, when it records one, in place of Step 3's default.
+When continuing a ledger, resume an unfinished iteration at its next action. If the last iteration records a stop, finish reporting it and close the ledger, first running any review of the unread fixes the stop records and has not closed, as Step 7 describes. If it calls for a re-run, start the next iteration. Use the most recent `$review-code` diff command the ledger records, when it records one, in place of Step 3's default.
 
 **Pending smoke-test baseline.** This entry means an iteration was interrupted between delegating the smoke test and verifying the tree. Reconcile it before Step 1 whenever a resumed or discarded ledger holds one, so Step 1 does not stage what the interrupted sub-agent left behind. The entry holds a state from `<this skill's directory>/scripts/checkout-snapshot.sh`:
 
@@ -45,7 +45,7 @@ When continuing a ledger, resume an unfinished iteration at its next action. If 
 
 **During each iteration:** have the ledger path in context when Steps 3 and 4 run so recorded verdicts are honored. Append each applied, rejected, and escalated verdict with its reason to the ledger under the iteration number as Steps 4-6 reach it, along with the user's resolution of an escalated one. After Step 7's classification, append the classification and, when the run goes into another iteration, the next iteration's `$review-code` diff command, with this iteration's `Review tree` filled in. For an escalated verdict the user resolved, the reason attributes to the user only what they decided; the details you picked while implementing it stay open to review.
 
-**Convergence stop** (a run with no changes, an in-place-only round, or a further re-run judged pointless): delete the ledger and its `Loop ledger:` entry in the checkpoint, preserving the parent checklist. Keep the ledger and checkpoint on an unresolved failure.
+**Convergence stop** (a run with no changes, an in-place-only round, or a further re-run judged pointless, after any review of the unread fixes Step 7 runs): delete the ledger and its `Loop ledger:` entry in the checkpoint, preserving the parent checklist. Keep the ledger and checkpoint on an unresolved failure.
 
 ## Step 1: Run `$stage` Skill
 
@@ -100,7 +100,7 @@ Run `bash <this skill's directory>/scripts/checkout-snapshot.sh capture` before 
 
 When the ledger records a `Smoke-tested baseline`, compare its state against the capture. When COMMIT, IDX, and RAW all match, report the result recorded with that baseline as carried forward and close this step, running neither the `$smoke-test` skill nor a test run. A partial match also carries the result forward the same way when all four of these hold. COMMIT matches. The unstaged changes are the same: `git diff --raw --no-renames <baseline IDX> <baseline RAW>` equals `git diff --raw --no-renames <IDX> <RAW>`. The recorded run ran no integration test suite. Every file `git diff --name-only --no-renames <baseline IDX> <IDX>` lists lies in test sources, test fixtures, or documentation that the app's build and runtime never load. Name those files when carrying the result forward. On any other difference, or with no such entry, continue.
 
-Run the `$smoke-test` skill to produce the smoke test plan.
+Run the `$smoke-test` skill to produce the smoke test plan, scoped to the full feature in iteration 1. From iteration 2 on, when the ledger records a `Smoke-tested baseline`, pass `$smoke-test` as its scope the scenarios whose paths run through the files `git diff --name-only --no-renames <baseline RAW> <RAW>` lists, naming those files. Keep the full feature scope when a listed file is code shared across the feature's flows whose paths through it you cannot all name, or when the ledger records no baseline.
 
 Before dispatch, record the captured state in the ledger as `Pending smoke-test baseline`. If compaction interrupted this step with a baseline already pending, use that original state. Check the recorded agent ID or the dispatched agents and collect the existing run before verifying the tree. If the run cannot be recovered, reconcile the pending baseline under Loop State before another dispatch.
 
@@ -112,7 +112,7 @@ Report the `RESTORED` and `INDEX` paths, the `UNDO` state, and each `MOVED` bran
 
 When `verify` passes, on the first run or after the restore, clear the `Pending smoke-test baseline` entry. When `restore` prints `LOST` or `INVALID`, or `verify` still fails, keep the entry. Output what still differs from the pending state, including the `LEFT` and `FAILED` paths, then use `request_user_input` to offer keeping the current state, which clears the entry so later steps stage the checkout as it stands, or stopping the loop so the checkout can be repaired by hand, which keeps the ledger. When the user cannot be reached, halt with the ledger in place and report what still differs.
 
-If any test fails, or the sub-agent reports a defect in the staged changes outside the plan's scenarios and the code confirms it, fix the issues and stage the fixes. When every planned test passed, this step made no fix, and the first `verify` exited 0, record the `Smoke-tested baseline` in the ledger, replacing any entry already there: the captured state and the result the run reported, including whether it ran an integration test suite.
+If any test fails, or the sub-agent reports a defect in the staged changes outside the plan's scenarios and the code confirms it, fix the issues and stage the fixes. When every planned test passed, this step made no fix, and the first `verify` exited 0, record the `Smoke-tested baseline` in the ledger, replacing any entry already there: the captured state and the result the run reported, including whether it ran an integration test suite and the scope it tested.
 
 ## Step 7: Re-run `$polish-code` Skill if Changed
 
@@ -124,7 +124,7 @@ Iteration 1 is the initial run; iteration 2 is the first auto-re-run; and so on.
 
 **If changes were made**, classify what Steps 5-6 edited:
 
-- **Structural edits** (fixed bugs, new or removed functions, changed function signatures, moved code between files, changed control flow, added or removed dependencies, corrected a stale or wrong comment that was itself a documentation bug) — run `$polish-code` again as a fresh skill invocation, passing the ledger path. Scope the diff command to what changed since this iteration's review: use `git diff <tree> --cached` as the diff command for `$review-code`. Smoke test scope remains unchanged (full feature scope, not narrowed to that diff). If the round contains both structural and in-place edits, treat it as structural and re-run automatically.
+- **Structural edits** (fixed bugs, new or removed functions, changed function signatures, moved code between files, changed control flow, added or removed dependencies, corrected a stale or wrong comment that was itself a documentation bug) — run `$polish-code` again as a fresh skill invocation, passing the ledger path. Scope the diff command to what changed since this iteration's review: use `git diff <tree> --cached` as the diff command for `$review-code`. If the round contains both structural and in-place edits, treat it as structural and re-run automatically.
 - **In-place edits only** (renamed local variables without changing behavior, reformatted, adjusted whitespace, edited neutral comments) — the loop has converged. Output a summary of what changed and stop; do not re-run.
 
 **If changes were made but you judge a re-run unnecessary**, output a summary of what changed, where this round's defects lived (in the change the run set out to make, in machinery or verification scaffolding an earlier round added, or in the build and CI around it), and your reasoning for stopping, then stop instead of re-running.
@@ -139,6 +139,8 @@ Before judging a further re-run pointless, weigh the files Steps 5-6 changed tha
 
 Every stop this step reaches with changes pending names those unread files, by path, or by cluster with a count when there are many. State alongside them that stopping leaves those files covered by the Step 6 smoke run and by Step 5's per-fix verification, and not by `$review-code` or by the Step 2 check gate, which ran before they existed. When Step 6 carried its result forward, name only Step 5's per-fix verification and state that no smoke run followed those edits. Name separately any file a Step 6 fix edited: the smoke run and Step 5's verification preceded that fix as well.
 
+When a further re-run is judged pointless and an unread file holds a fix for a defect that changes behavior rather than only tests, comments, naming, or formatting, run one correctness pass over those unread files before stopping. Record that decision and its `$review-code` diff command with the classification first, and use `update_plan` to add an item for each of the three skill runs below and one to close the loop. Run the `$review-code` skill with the `correctness` type on `git diff <tree> --cached`, supplying the already-adjudicated list Step 3 supplies. When it returns findings, run the `$evaluate-findings` skill on them and the `$apply-findings` skill on the evaluated findings; otherwise mark those two items completed. Then close the loop: stage all changes the review's fixes made, stop, and name the files those fixes changed as the unread files the stop leaves, stating that only `$apply-findings`' own verification covers them, not the check gate, a smoke run, or a review.
+
 The re-invocation is a full, fresh run of this skill. Every step (1-7) executes with its own task tracking and skill invocations, apart from a smoke result Step 6 carries forward. The narrowed diff command only affects what `$review-code` reads. It does not affect which steps run or whether skills are invoked. When the classification above sends the run into another iteration, pass that iteration the ledger path.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
@@ -148,4 +150,4 @@ Then call `update_plan` to mark this step completed and continue with the next s
 - Every step must run in every iteration. `$review-code` runs every review type it activates across parallel internal reviewers plus peer review. `$evaluate-findings` is a judgment gate that must run before `$apply-findings`.
 - Each step must invoke its designated skill by reading and following that installed skill's instructions, not by substituting inline reasoning.
 - Re-invocations from Step 7 are full runs with fresh task tracking and complete skill invocations.
-- Step 6 carrying a smoke result forward on a matching baseline, or after a run with no integration test suite on one that differs only in test or documentation files the app never loads, is the one exception to the rules above.
+- Two exceptions apply to the rules above: Step 6 carrying a smoke result forward on a matching baseline, or after a run with no integration test suite on one that differs only in test or documentation files the app never loads; and an invocation resuming a ledger whose last iteration records a stop with a review of the unread fixes, which runs only that review.
