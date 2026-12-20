@@ -43,7 +43,7 @@ Survey the conversation context for:
 - **Open decisions**: questions raised but not resolved, choices the user is still weighing, escalations awaiting input, actions only the user can take
 - **In-flight changes**: staged or unstaged edits that are not yet committed; what each change is doing and what is missing
 - **Closed avenues**: approaches that were built or tested and then abandoned, with the observed evidence that ruled them out
-- **Preconditions**: state outside the repo the next session relies on, such as running services, accounts, or one-time setup, and whether each is already in place
+- **Preconditions**: state outside the repo the next session relies on, such as running services, accounts, or one-time setup, and whether each is already in place. For each that may not last until the next session, such as a running service or a file in the session scratchpad, name how to recreate it: the command, note, or reference it came from
 - **Next step**: the first concrete action the new session should take. When the user has stated what they want to work on next, that intent leads and any work left in flight is ordered after it; say so in the same statement when that work should not resume at all
 
 Call the `mcp__turbo__open-items` tool with `action` set to `list`, and carry each item's text and detail, without its id, into the open decisions, merging any the survey already found.
@@ -60,7 +60,7 @@ When that write is refused while this session runs inside a linked worktree, wri
 
 Lead with `# Handoff: <Task Title>`. Cover the items gathered in Step 2 in whatever structure fits the session — drafting, refining, implementing, and investigating sessions each have different shapes and don't all map to the same headings. Close with a clear statement of the next concrete action so the new session knows exactly what to do first.
 
-Keep it dense. Omit anything that has no real content. Point to content a plan, issue, commit, or diff already holds by path, URL, or hash rather than restating it. Carry content that lives only in a linked worktree's uncommitted changes or gitignored files into the handoff itself.
+Keep it dense. Omit anything that has no real content. Point to content a plan, issue, commit, or diff already holds by path, URL, or hash rather than restating it. Carry content that lives only in a linked worktree's uncommitted changes or gitignored files, or only in the session scratchpad with nothing durable to recreate it from, into the handoff itself.
 
 Write `<REDACTED>` in place of any secret the session handled, such as an API key, token, or password.
 
