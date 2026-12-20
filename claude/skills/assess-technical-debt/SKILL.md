@@ -131,7 +131,7 @@ Ranked by impact against refactor effort. Take quick wins first; schedule strate
 <findings>
 
 ---
-This assessment covers in-code structural debt. For dependency freshness and diff-scoped bugs, run `/review-dependencies` and `/review-code`.
+This assessment covers in-code structural debt. For dependency freshness and diff-scoped bugs, run `/turbo:review-dependencies` and `/turbo:review-code`. For where build, test, CI, and agent time goes, run `/turbo:assess-development-speed`.
 ```
 
 ## Step 6: Generate HTML Report
