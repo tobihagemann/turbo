@@ -8,6 +8,7 @@
 - Arguments to a child skill are legitimate only when they match its documented interface. Ad-hoc overrides that instruct the child to shortcut its own steps or loop (e.g., "skip the loop", "single-pass only", "just run the one command") are skipping through a different channel.
 - Never merge parallel branches. Collapsing N parallel Agent or Skill calls into fewer calls that cover the same work sequentially destroys the context independence and parallelism the skill relies on, even when all criteria are preserved. The branch count a skill specifies is a floor, not a ceiling — "the diff is small" or "the agents would re-read the same files" are not valid reasons to merge.
 - After following a skill's instructions to completion, always check your task list for remaining tasks before responding. Child skills may have their own task tracking, and completing all of a child's tasks does not mean the parent workflow is done.
+- A notification that arrives while tasks remain, such as a subagent's result or failure, a peer session's message, or a usage-limit notice, does not end the workflow. Handle it, then use the TaskList tool and proceed to any remaining task.
 
 ## User Input Gates
 
