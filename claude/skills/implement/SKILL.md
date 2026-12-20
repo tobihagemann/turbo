@@ -35,7 +35,7 @@ If unsure, do not load.
 
 When the fix changes how a value is constructed, grep for every other site that constructs it and fix the ones carrying the same defect; treat these siblings as part of the same change. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
 
-**When a plan governs the work and one subagent per step was settled on for it**, the Implementation Steps go to subagents, and this session reviews what each one returns. Use `TaskCreate` to create a task for each Implementation Step, then take them in order, one at a time.
+**When a plan governs the work and one subagent per step was settled on for it**, the Implementation Steps go to subagents, and this session reviews what each one returns. Use `TaskCreate` to create a task for each Implementation Step, then take them in order, one at a time. When the "Make the change" task or a handoff names an Implementation Step to continue from, keep the Implementation Step tasks TaskList already shows, create only the missing ones, and start at that step.
 
 Before each spawn, capture `git status --short` and run `git stash create`, which snapshots the working tree without changing it and prints nothing when the tree is clean.
 
@@ -55,6 +55,8 @@ When it reports, stop it with `TaskStop` on its agent ID, which also ends any ba
 - Carry a gap that a later Implementation Step's work closes into that step: name it in that step's prompt, and confirm it closed when reviewing what that step changed.
 
 Mark the Implementation Step's task completed once nothing is left open.
+
+When Implementation Steps remain, check for a context signal. Call the `mcp__turbo__context-level` tool: a reading of 30% or less remaining is one. A request from the user to compact, arriving since the session last compacted, is the other. When the reading is 30% or less and the user has not asked to compact, use `AskUserQuestion` to ask whether to compact before the next Implementation Step: "Handoff, then compact", marked recommended, or keep going in this session. On "Handoff, then compact", or when the user asked to compact, run the `/handoff` skill, or, when this session already wrote a handoff, edit that file. Point its next step at continuing this step from the next Implementation Step of the plan at its path, one subagent per step, and have it name any gap carried into a later Implementation Step. Use `TaskUpdate` to set the "Make the change" task's description to that same next step and leave that task in progress. Then call the `mcp__turbo__compact-and-continue` tool with the handoff's path, and end the turn, telling the user that the session compacts and continues on its own, and that if it does not, they should run `/compact` and then reply "continue".
 
 When the user asks how a running subagent is doing, read its progress from the same comparison against the capture. When the user asks to change its course, message it with the SendMessage tool. After a subagent has reported, changes go through the routes above.
 
@@ -92,7 +94,7 @@ When no plan file governs the work, use `AskUserQuestion` to offer three options
 - **Quick close** — run the `/quick-finalize` skill
 - **Stop here** — leave the change as-is
 
-Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. A risky area alone, such as payment, security, or code every user runs, does not name one: name the input, state, or sequence that fails, and why neither the user's hands-on try nor the Quick close checks would reach it. Mark **Quick close** recommended when the checks or the user's hands-on try cover the change's material risks. Otherwise mark no option recommended.
+Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. A risky area alone, such as payment, security, or code every user runs, does not name one: name the input, state, or sequence that fails, and why neither the user's hands-on try nor the Quick close checks would reach it. Mark **Quick close** recommended when you can name what this session's checks, smoke test, or the user's hands-on try exercised that covers the change's material risks; being unable to name a failure the Quick close checks would miss does not show coverage. Otherwise mark no option recommended.
 
 Then use the TaskList tool and proceed to any remaining task.
 

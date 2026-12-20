@@ -67,7 +67,7 @@ When no plan file governs the work, use `request_user_input` to offer three opti
 - **Quick close** — run the `$quick-finalize` skill
 - **Stop here** — leave the change as-is
 
-Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. A risky area alone, such as payment, security, or code every user runs, does not name one: name the input, state, or sequence that fails, and why neither the user's hands-on try nor the Quick close checks would reach it. Mark **Quick close** recommended when the checks or the user's hands-on try cover the change's material risks. Otherwise mark no option recommended.
+Mark **Full QA** recommended when you can name a consequential failure mode of the change that the Quick close checks leave open, and what an independent reviewer would examine for it. A risky area alone, such as payment, security, or code every user runs, does not name one: name the input, state, or sequence that fails, and why neither the user's hands-on try nor the Quick close checks would reach it. Mark **Quick close** recommended when you can name what this session's checks, smoke test, or the user's hands-on try exercised that covers the change's material risks; being unable to name a failure the Quick close checks would miss does not show coverage. Otherwise mark no option recommended.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
