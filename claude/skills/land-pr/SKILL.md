@@ -49,7 +49,7 @@ Output shape:
   "reviews":           [ { "author", "authorType", "submittedAt", "hasBody" } ],
   "unresolvedThreads": [ { "author", "lastAuthor", "path" } ],  // author of the first and of the latest comment
   "issueComments":     [ { "author", "createdAt" } ],
-  "checks":            [ { "name", "app", "state", "title" } ]  // state: failing, pending, or passing
+  "checks":            [ { "name", "app", "state", "title" } ]  // state: failing, pending, passing, or skipped
 }
 ```
 
@@ -76,6 +76,8 @@ For each bot removal dated at or after the latest `review_requested` event of a 
 ## Step 3: Wait for Reviewers and Checks
 
 Use the Monitor tool with an until-loop that runs the status script every 30 seconds and ends once no check has the `state` `pending` and no review request of `type` `Bot` is pending, or after 20 minutes. When this session pushed the head commit less than 3 minutes before the loop starts, start its first run 3 minutes after that push. Pipe the script's output into `jq` directly or through `printf '%s'`, never `echo`. Treat only a false result as not ready, and end the loop reporting the error when `jq` cannot parse the output or the script fails on three runs in a row. Have the loop print nothing per poll: one line when it ends, saying whether it ended ready, timed out, or on the error.
+
+In round 1, when the loop ends with a check of the `state` `skipped` whose `title` says its app skipped reviewing the pull request because of its labels, offer a label, once per invocation. Read the pull request's labels with `gh pr view <pull request URL> --json labels`, the repository's labels with `gh label list --repo <owner>/<repo> --limit 100 --json name,description`, and the labels and reviewers of its recently merged pull requests with `gh pr list --repo <owner>/<repo> --state merged --limit 30 --json number,labels,reviews --jq '.[] | [.number, ([.labels[].name] | join(",")), ([.reviews[].author.login] | unique | join(","))] | @tsv'`. Output as text that the check's app skipped reviewing this pull request because of its labels, naming the labels it carries: the app either requires a label the pull request lacks or excludes one it carries, and either way the pull request goes to merge without that review. Then use `AskUserQuestion` to offer up to three of the repository's labels the pull request does not carry, each adding that label, plus **Don't add a label**. List first, marked recommended, a label the title names, or, when it names none, a label carried by each of the latest five merged pull requests whose reviewers include the check's `app`. Mark none recommended when neither yields one, and fill the remaining options with labels whose name or description mentions review, then with the other labels those pull requests carry. On a label, or one a freeform answer names, run `gh pr edit <pull request URL> --add-label '<label>'`, then run the loop again, starting its first run 1 minute after adding the label and also waiting until that check's `state` is no longer `skipped`.
 
 Then run the script once more and list as text the feedback to resolve:
 
@@ -129,7 +131,7 @@ Otherwise, output the state as text:
 
 - The checks that passed
 - The reviewers who reviewed the head commit
-- Each `Bot` reviewer whose check, the one whose `app` or `name` matches its login, reports in its `title` that it skipped the head commit, as on a rate limit
+- Each check whose `title` says its app skipped reviewing the head commit, as on a rate limit or a missing label
 - Each review request of `type` `Bot` still pending
 - Each unresolved thread, with its author and path
 - Each case left unverified

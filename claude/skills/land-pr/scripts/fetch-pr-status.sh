@@ -14,8 +14,7 @@
 #     "checks":            [ { name, app, state, title } ]
 #   }
 #
-# Each check's "state" is "failing", "pending", or "passing". Skipped check runs are
-# left out.
+# Each check's "state" is "failing", "pending", "passing", or "skipped".
 #
 # Fetched values go to jq on stdin, since a long PR overflows an argument.
 #
@@ -105,9 +104,9 @@ gh api graphql -f query="$query" -f owner="$owner" -f repo="$repo" -F pr="$pr" -
           # A required commit status that has not reported yet arrives as EXPECTED.
           checks: (
             [ $head.checkSuites.nodes[] | .app.slug as $app | .checkRuns.nodes[]
-              | select(.conclusion != "SKIPPED")
               | { name, app: $app, title,
                   state: (if .status != "COMPLETED" then "pending"
+                          elif .conclusion == "SKIPPED" then "skipped"
                           elif (.conclusion | IN("SUCCESS", "NEUTRAL")) then "passing"
                           else "failing" end) } ]
             + [ ($head.status.contexts // [])[]
