@@ -59,7 +59,16 @@ If Step 5 determined the change is user-facing, run the `$preview` skill so the 
 
 ## Step 7: Post-Implementation QA
 
-When a plan file governs the work, hold this step until every Implementation Step has been applied, and continue to the next Implementation Step at every earlier boundary. Then run the `$finalize` skill.
+When a plan file governs the work, hold this step until every Implementation Step has been applied, and continue to the next Implementation Step at every earlier boundary.
+
+**Before starting QA, bring the work onto the current base.** When the work sits on a branch other than the default branch that has no upstream, resolve the default branch with `gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'` and run `git fetch origin <default-branch>`. When `git merge-base --is-ancestor origin/<default-branch> HEAD` fails, note `git rev-parse HEAD` as the old head and rebase with `git rebase --autostash origin/<default-branch>`. When the fetch or the rebase fails without stopping, report its output and run QA on the current base. A conflict takes one of two forms:
+
+- **The rebase stops on a conflict.** Finish by resolving the paths, adding them with `git add`, and running `git rebase --continue`. Return to the old base with `git rebase --abort`.
+- **The rebase, or `git rebase --continue`, lands, but `git status --short` lists unmerged paths.** Restoring the autostash conflicted, and the stashed changes stay in the `autostash` entry of `git stash list`. Worktrees share that list, so read the entry's `stash@{<n>}` from it right before each command that names it. Finish by resolving the paths, unstaging everything with `git reset -q`, and dropping the entry with `git stash drop stash@{<n>}`. Return to the old base with `git reset --hard <old-head>`, then `git stash pop stash@{<n>}`.
+
+Resolve a conflict yourself when both sides' intent settles it. Otherwise use `request_user_input` to show the conflicted paths and offer resolving it together or returning to the old base and running QA there. Once a rebase lands, re-run the Step 4 verification before going on, and count toward recommending **Quick close** only the checks, smoke tests, and hands-on tries that ran after it.
+
+When a plan file governs the work, run the `$finalize` skill.
 
 When no plan file governs the work, use `request_user_input` to offer three options:
 
