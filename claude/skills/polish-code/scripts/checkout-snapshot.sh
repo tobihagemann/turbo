@@ -4,7 +4,7 @@
 # Identical copies ship in polish-code and evaluate-findings of both editions.
 # Change them together, then run `bash tests/checkout-snapshot-harness.sh`.
 #
-# A state is five space-separated values: REF COMMIT IDX RAW HID
+# A state is five space-separated values, passed as five arguments or as one: REF COMMIT IDX RAW HID
 #   REF     full symbolic ref of HEAD, or "-" when detached
 #   COMMIT  HEAD's commit, or "unborn"
 #   IDX     tree of the index
@@ -232,6 +232,7 @@ verify_state() {
 usage() { echo "usage: $0 capture | check|restore|verify REF COMMIT IDX RAW HID" >&2; exit 2; }
 
 cmd=${1:-}; [ $# -gt 0 ] && shift
+[ $# -eq 1 ] && set -- $1                              # a whole state in one argument: zsh does not split a variable holding it
 case $cmd in
   capture) [ $# -eq 0 ] || usage; capture;;
   check) [ $# -eq 5 ] || usage; check_state "$@";;

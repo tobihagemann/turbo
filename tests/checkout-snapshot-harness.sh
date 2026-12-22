@@ -67,6 +67,12 @@ case_repo; echo f1 > f.txt; git add f.txt; git commit -qm f; echo f2 > f.txt; ca
 OUTPUT=$(snap restore $ST 2>/dev/null); echo "$OUTPUT" | grep -qx 'INDEX f.txt' || fail "index-only repair not reported"
 [ "$(git status --short)" = " M f.txt" ] || fail "index-only repair: status is '$(git status --short)'"
 
+case_repo; cap "state as one argument"; snap check "$ST" || fail "state as one argument: check"
+snap verify "$ST" 2>/dev/null || fail "state as one argument: verify"; echo dmg > base.txt
+snap verify "$ST" 2>/dev/null; [ $? -eq 1 ] || fail "state as one argument: verify blind to a change"
+snap restore "$ST" >/dev/null 2>&1; expect_file base.txt base "state as one argument"
+snap verify "${ST% *}" 2>/dev/null; [ $? -eq 2 ] || fail "state as one argument: four values accepted"
+
 if locale -a 2>/dev/null | grep -qx 'en_US.UTF-8'; then     # a collating locale, whatever the caller exported
   usnap() { env LC_ALL=en_US.UTF-8 bash "$SNAP" "$@"; }
   case_repo; printf A1 > 'a①'; printf A2 > 'a②'; ST=$(usnap capture 2>/dev/null); printf X > 'a②'
