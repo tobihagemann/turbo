@@ -27,9 +27,11 @@ Spawn a single sub-agent (inherited model defaults). Its prompt must direct it t
 
 The sub-agent covers all three categories (Analogous Features, Reusable Utilities, Convention Anchors) in one sweep, reads any external source the task names, and returns a single structured report.
 
-## Step 3: Output Findings
+## Step 3: Deliver the Findings
 
-Output the sub-agent's report verbatim. Do not reformat or re-synthesize — `references/pattern-surveyor.md` specifies the exact output format the sub-agent produces.
+When steps you still have to carry out in this session build on this survey, the sub-agent's report already in this conversation is the finished result: continue from it without printing it again.
+
+Otherwise, or when the user asked for the survey itself, output the sub-agent's report verbatim. Do not reformat or re-synthesize — `references/pattern-surveyor.md` specifies the exact output format the sub-agent produces.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 

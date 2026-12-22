@@ -25,9 +25,11 @@ Spawn a single subagent (`model: "opus"`, no `name`). Wait for it to report befo
 
 The subagent covers all three categories (Analogous Features, Reusable Utilities, Convention Anchors) in one sweep, reads any external source the task names, and returns a single structured report.
 
-## Step 3: Output Findings
+## Step 3: Deliver the Findings
 
-Output the subagent's report verbatim. Do not reformat or re-synthesize — `references/pattern-surveyor.md` specifies the exact output format the subagent produces.
+When steps you still have to carry out in this session build on this survey, the subagent's report already in this conversation is the finished result: continue from it without printing it again.
+
+Otherwise, or when the user asked for the survey itself, output the subagent's report verbatim. Do not reformat or re-synthesize — `references/pattern-surveyor.md` specifies the exact output format the subagent produces.
 
 Then use the TaskList tool and proceed to any remaining task.
 
