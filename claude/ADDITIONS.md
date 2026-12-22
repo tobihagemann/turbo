@@ -16,7 +16,7 @@
 
 ## Closing Out Changes
 
-- Unless the user asked for a plain commit, before committing a code or skill change that no Turbo workflow has closed out or will close out, such as one in a second repository, offer its close-out, marked recommended, in place of a plain commit: `/quick-finalize` for code, or a `/write-skill` review for a skill.
+- Unless the user asked for a plain commit, before committing a code or skill change that no Turbo workflow has closed out or will close out, such as one in a second repository, offer its close-out, marked recommended, in place of a plain commit: `/quick-finalize` for code, or a `/write-skill` review for a skill. A workflow that only commits, pushes, or opens a pull request does not close a change out: make the offer before starting one that would commit such a change, including when the user asks for a pull request. A ship or commit skill the user invoked by name, such as `/ship`, is their choice and gets no offer.
 
 ## Written Deliverables
 
