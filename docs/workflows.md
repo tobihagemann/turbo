@@ -89,7 +89,7 @@ Memory notes pile up, and some go stale. In the Claude Code edition, [`/dream`](
 
 [`/backlog`](../claude/skills/backlog/SKILL.md) captures improvement opportunities that surface during work but fall out of scope: review findings you skipped, refactoring ideas, missing tests, and deliberate simplifications that accept a known ceiling. They're tracked in `.turbo/backlog.md` (gitignored, so they don't clutter the repo), each tagged `direct`, `investigate`, or `plan` for later routing.
 
-Backlogs collect entries that turn out not to matter. [`/triage-backlog`](../claude/skills/triage-backlog/SKILL.md) walks through them with you: it merges duplicates, states the user story or the simplification behind each entry, and asks whether to keep or drop it.
+Backlogs collect entries that turn out not to matter. [`/triage-backlog`](../claude/skills/triage-backlog/SKILL.md) clears them out with you: it merges duplicates, keeps what you asked for, what serves a real goal, what fixes a problem someone hit, and what simplifies the code, and asks you about each entry it would drop or cannot judge. It lists what it kept, so you can still drop any of those.
 
 When you're ready to act, [`/implement-backlog`](../claude/skills/implement-backlog/SKILL.md) validates each entry against the current codebase, drops stale ones, and runs one lane per session. Each entry it finds still active or deferred records what that verdict rested on: a commit, the files read, and any search or outside fact such as a release tag. A later run that finds none of it changed reuses the verdict instead of reading the code again, and `/triage-backlog` clears those records so the next run validates every entry anew. The lanes:
 

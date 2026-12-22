@@ -25,27 +25,27 @@ Number the remaining entries in file order.
 
 Work from each entry's own text. Read the code an entry names only when its text is too thin to say what the entry is for.
 
-For each entry, settle the two parts its question in Step 3 carries, without outputting them yet:
+For each entry, settle two parts, without outputting them yet:
 
 - **Story** — one sentence naming who benefits and what they get, in plain language a reader who has not seen the code can follow. When nothing changes for the person using the software, tell it from the maintainer's side: what the entry simplifies.
 - **Recommendation** — keep or drop, with a one-line reason.
 
-Recommend keeping an entry that serves a goal the person using the software actually has, fixes a problem that was observed, or simplifies existing code. Recommend dropping one that is theoretical or was never observed, is decoration, would be resolved by another entry's fix, or adds machinery no requirement demands. For an entry carrying a **Revisit** line, apply these criteria to the fuller version it describes as though its condition held; the condition being unmet is no ground to drop it. When the entry's text settles neither, recommend neither and name what is unclear.
+Recommend dropping an entry when its text or this session shows the work is already done. Recommend keeping any other entry whose text says the user asked for it, even when a drop criterion below fits it. Judge the rest on these criteria: recommend keeping one that serves a goal the person using the software actually has, fixes a problem that was observed, or simplifies existing code. Recommend dropping one that is theoretical or was never observed, is decoration, would be resolved by another entry's fix, or adds machinery no requirement demands. For an entry carrying a **Revisit** line, apply these criteria to the fuller version it describes as though its condition held; the condition being unmet is no ground to drop it. When the entry's text settles neither, or the entry fits both a keep and a drop criterion, recommend neither and name what is unclear.
 
 ## Step 3: Decide Keep or Drop
 
-Use `request_user_input`, one question per entry in number order, filling each call to its three-question limit:
+Keep each entry Step 2 recommends keeping, without asking. For the others, use `request_user_input`, one question per entry in number order, filling each call to its three-question limit:
 
 - **Header** — `#<number>`
 - **Question** — the entry's summary, then its story, then what is unclear when Step 2 recommended neither, ending with "Keep or drop?"
-- **Options** — **Keep** and **Drop**. Place the recommended one first with "(Recommended)" appended and put the reason in its description. In the other's description, say what choosing it gives up. When neither is recommended, list **Keep** first unlabeled and say in each description what choosing it gives up.
+- **Options** — **Keep** and **Drop**. When Step 2 recommended dropping, list **Drop** first with "(Recommended)" appended and the reason in its description, and say in **Keep**'s description what choosing it gives up. When neither is recommended, list **Keep** first unlabeled and say in each description what choosing it gives up.
 
-After each call, delete the entries the user dropped from `.turbo/backlog.md`. When a dropped entry carries a **Paired with** line, remove that reference from each counterpart entry it names. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that entry again when keep or drop is still open.
+Delete an entry only after the user's answer drops it. After each call, delete the entries the user dropped from `.turbo/backlog.md`. When a dropped entry carries a **Paired with** line, remove that reference from each counterpart entry it names. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that entry again when keep or drop is still open.
 
 Repeat until every entry is decided.
 
 ## Step 4: Report
 
-Delete `.turbo/backlog.md` when no entries remain. Output the entry count as read and the count remaining, followed by the summaries of the dropped and merged entries.
+Delete `.turbo/backlog.md` when no entries remain. Output the entry count as read and the count remaining, followed by the summaries of the dropped and merged entries, then one bullet per entry kept without asking, with `#<number>`, its summary, and the reason for keeping it. Say that the user can name any of them to drop, and drop those as Step 3 does.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
