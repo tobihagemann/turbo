@@ -35,11 +35,11 @@ List every step that costs time, from these sources:
 - Dependency manifests and lockfiles
 - Agent instruction files the harness loads automatically, with their sizes, and the check commands they direct agents to run
 
-Record for each step its command, its trigger (each agent check, commit, push or pull request, merge, nightly, or release), and where it runs (locally, in a hook, in CI). Read the project's test configuration and CI workflow to mark any test tier that resets a shared external resource between tests, such as a database, a fixed port, or a cache, as contended.
+Record for each step its command, its trigger (each agent check, commit, push or pull request, merge, nightly, or release), and where it runs (locally, in a hook, in CI). For each CI job, also record which branches require its check to pass, or that none does, read from the repository host's API for the default branch and every other branch the project merges or releases to. Record a branch whose requirements could not be read as unread, with the reason, rather than as requiring none. Read the project's test configuration and CI workflow to mark any test tier that resets a shared external resource between tests, such as a database, a fixed port, or a cache, as contended.
 
 If `.turbo/development-speed.md` exists, read its baseline table and keep it for the comparison in Step 6.
 
-The step is done when every source above has been checked and every step found carries a command, a trigger, and a place.
+The step is done when every source above has been checked, every step found carries a command, a trigger, and a place, and every CI job carries the branches that require its check, "none", or the reason they could not be read.
 
 ## Step 2: Measure Baselines
 
@@ -170,7 +170,7 @@ Use `AskUserQuestion` to ask which findings to track in the backlog:
 - **High saving only** — Quick Wins and Strategic Changes become backlog entries, and the rest stay in the report
 - **Keep the report only** — the backlog stays unchanged
 
-On either capture answer, give every chosen finding an entry of its own, so each change lands and is re-measured alone. Have every entry name the report item it covers, its baseline, its re-measure command, and its proof that nothing weakens, so it traces back to `.turbo/development-speed.md`. Run the `/backlog` skill once for each entry. When `/backlog` wrote at least one entry, tell the user they can run `/turbo:implement-backlog` to work through them.
+On either capture answer, give every chosen finding an entry of its own, so each change lands and is re-measured alone. Have every entry name the report item it covers, its baseline, its re-measure command, and its proof that nothing weakens, so it traces back to `.turbo/development-speed.md`. When the answer chose at least one finding, run the `/backlog` skill once with all of the entries. When `/backlog` wrote at least one entry, tell the user they can run `/turbo:implement-backlog` to work through them.
 
 Then use the TaskList tool and proceed to any remaining task.
 
