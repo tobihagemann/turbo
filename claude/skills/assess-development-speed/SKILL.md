@@ -39,7 +39,9 @@ Record for each step its command, its trigger (each agent check, commit, push or
 
 If `.turbo/development-speed.md` exists, read its baseline table and keep it for the comparison in Step 6.
 
-The step is done when every source above has been checked, every step found carries a command, a trigger, and a place, and every CI job carries the branches that require its check, "none", or the reason they could not be read.
+When the project's instructions or configuration name sibling repositories that share its CI setup or runners and are checked out on disk, read their CI configuration and `.turbo/development-speed.md`. Record in the inventory each speed change they already use and what it measured.
+
+The step is done when every source and sibling repository above has been checked, every step found carries a command, a trigger, and a place, and every CI job carries the branches that require its check, "none", or the reason they could not be read.
 
 ## Step 2: Measure Baselines
 
