@@ -204,7 +204,7 @@ When the restated **Where** names files in another repo, delete the entry in pla
 
 When a processed entry carries a **Paired with** line, drop that reference from each counterpart entry it names, so no backlog is left pointing at an entry that no longer exists. When another entry waits on a processed entry, remove the **Validated** line, with the command lines nested under it, from that entry.
 
-When this session left its worktree at the start of this step, run the `/backlog` skill for each entry `/backlog` could not persist from the worktree.
+When this session left its worktree at the start of this step and `/backlog` could not persist some entries from the worktree, run the `/backlog` skill once with all of them.
 
 Then use the TaskList tool and proceed to any remaining task.
 

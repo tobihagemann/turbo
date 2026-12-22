@@ -11,9 +11,9 @@ Capture improvement opportunities discovered during work so they don't get silen
 
 Each repo keeps its backlog at `.turbo/backlog.md` relative to that repo's root. Resolve that root with `git -C <repo path> rev-parse --show-toplevel`, except inside a linked worktree — where `git -C <repo path> rev-parse --git-dir` differs from `--git-common-dir` — in which case use the parent of the common dir, so the entry lands in the main checkout rather than in a worktree that is destroyed with its branch.
 
-## Step 2: Identify the Improvement
+## Step 2: Identify the Improvements
 
-Gather from context or `$ARGUMENTS`:
+Gather from context or `$ARGUMENTS`, for each improvement to note:
 
 - **What**: One-line summary of the improvement
 - **Type**: One of `direct`, `investigate`, or `plan` — see criteria below
@@ -32,7 +32,7 @@ When the criteria above clearly select one value, use it. Otherwise, use `reques
 
 ## Step 3: Route and Append
 
-- Append the entry to the `.turbo/backlog.md` of the repo whose files its **Where** names, which may not be the current repo.
+- Append each entry to the `.turbo/backlog.md` of the repo whose files its **Where** names, which may not be the current repo.
 - When **Where** spans several repos, split it into one entry per repo and append each to its own repo. Give every entry the titles of all its counterparts so a reader of any one backlog finds the others.
 - Rewrite each split entry's **Where** so its paths read repo-local, matching the entries already in that backlog. Qualify any remaining reference that resolves only in another repo with the repo it lives in.
 - When a target repo's checkout cannot be found on disk, use `request_user_input` to ask where it is cloned, offering as the alternative to note its entry in the backlog of the repo root resolved in Step 1. Given a path, route the entry to the repo at that path. Without one, say that the checkout was not found and append the entry to that backlog, naming the repo it was meant for.
@@ -64,17 +64,17 @@ Out-of-scope improvement opportunities captured during work sessions. Review per
 - **Noted**: <YYYY-MM-DD>
 ```
 
-Include the Ceiling and Revisit lines when the entry records a deliberate simplification, the Revisit line alone when the entry waits on an outside event, and a Paired with line per counterpart when the entry is one half of a split; omit them otherwise. Append the new entry at the end of each target file.
+Include the Ceiling and Revisit lines when the entry records a deliberate simplification, the Revisit line alone when the entry waits on an outside event, and a Paired with line per counterpart when the entry is one half of a split; omit them otherwise. Append each new entry at the end of its target file.
 
 ## Step 4: Confirm
 
-Tell the user the improvement was noted and where each entry was written.
+Tell the user which improvements were noted and where each entry was written.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
 ## Rules
 
-- Deduplicate before appending: search each target backlog for the paths and symbols the new entry names and for entries on a similar subject, and update an existing entry in place when it covers the same improvement. When the existing entry predates the Type field, add a Type line while updating. Remove any **Validated** line from the updated entry, with the command lines nested under it.
+- Deduplicate before appending: search each target backlog for the paths and symbols each new entry names and for entries on a similar subject, and update an existing entry in place when it covers the same improvement. Merge new entries that cover the same improvement as each other. When the existing entry predates the Type field, add a Type line while updating. Remove any **Validated** line from the updated entry, with the command lines nested under it.
 - When updating an existing entry tagged with the legacy values `trivial` or `standard`, rewrite the Type to `direct` or `plan` respectively so the file converges on current vocabulary.
 - Keep entries concise. These are backlog items, not specs.
 - When a deliberate simplification's revisit condition is not yet knowable, record what would have to be observed to know it.

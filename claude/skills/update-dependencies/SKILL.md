@@ -208,7 +208,7 @@ If any migrations could not be automated:
 - Highlight deprecated patterns that need attention
 - Note any runtime behavior changes to watch for
 
-Include every open item in the printed report. Whether or not any migration remains, ask about each open item that has a follow-up fix or an advisory to settle and was not already settled earlier in the run, even one that breaks nothing today. Ask through `AskUserQuestion`, one question per item, filling each call to its four-question limit: a follow-up fix to make now or note for later, or an advisory that no release within the declared range fixes, to accept or to override to the earliest release that fixes it. Act on each answer, running the `/backlog` skill for an item noted for later. When an answer changes code, the manifest, or the lockfile, run Phase 5's checks after any install, then run the `/run-checks` skill again and update the report.
+Include every open item in the printed report. Whether or not any migration remains, ask about each open item that has a follow-up fix or an advisory to settle and was not already settled earlier in the run, even one that breaks nothing today. Ask through `AskUserQuestion`, one question per item, filling each call to its four-question limit: a follow-up fix to make now or note for later, or an advisory that no release within the declared range fixes, to accept or to override to the earliest release that fixes it. Act on each answer. When any item is noted for later, run the `/backlog` skill once with every item noted that way. When an answer changes code, the manifest, or the lockfile, run Phase 5's checks after any install, then run the `/run-checks` skill again and update the report.
 
 ## Error Handling
 

@@ -134,7 +134,7 @@ Then end the turn.
 
 - **Revise** — apply the edits the user describes to the affected plan file. Then re-present Step 5's summary, close with its reply guidance, and end the turn again.
 - **Prototype first** — run the `/prototype` skill, then apply what it settled to the plan file. Then re-present Step 5's summary, close with its reply guidance, and end the turn again.
-- **Approve** — the plan is final, along with any left-out item the approval flips. Run the `/backlog` skill once for each left-out item settled as noted.
+- **Approve** — the plan is final, along with any left-out item the approval flips. When any left-out item is settled as noted, run the `/backlog` skill once with every item settled that way.
 
 Then use the TaskList tool and proceed to any remaining task.
 

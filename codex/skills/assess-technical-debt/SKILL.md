@@ -163,7 +163,7 @@ Use `request_user_input` to ask which findings to track in the backlog:
 - **High impact only** — Quick Wins and Strategic Refactors become backlog entries, and the rest stay in the report
 - **Keep the report only** — the backlog stays unchanged
 
-On either capture answer, sort the chosen findings into entries: group low-to-medium-impact findings that share a dimension and an area of the codebase into one entry, and give every other finding an entry of its own. Have every entry name the report items it covers, so it traces back to `.turbo/technical-debt.md`. Run the `$backlog` skill once for each entry. When `$backlog` wrote at least one entry, tell the user they can run `$turbo:implement-backlog` to work through them.
+On either capture answer, sort the chosen findings into entries: group low-to-medium-impact findings that share a dimension and an area of the codebase into one entry, and give every other finding an entry of its own. Have every entry name the report items it covers, so it traces back to `.turbo/technical-debt.md`. When the answer chose at least one finding, run the `$backlog` skill once with all of the entries. When `$backlog` wrote at least one entry, tell the user they can run `$turbo:implement-backlog` to work through them.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 

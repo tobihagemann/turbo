@@ -86,7 +86,7 @@ When that edit is refused while this session runs inside a linked worktree, repo
 
 When the plan's Context names a larger source it implements part of (an assessment, a backlog, an issue), report the plan's completion separately from that source's: name the source's items the plan left out, and say whether another plan under `.turbo/plans/` covers them.
 
-When this session left its worktree in this step, run the `/backlog` skill for each entry `/backlog` could not persist from the worktree.
+When this session left its worktree in this step and `/backlog` could not persist some entries from the worktree, run the `/backlog` skill once with all of them.
 
 ## Rules
 

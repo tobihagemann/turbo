@@ -123,7 +123,7 @@ Then end the turn.
 - **Revise** — apply the correction the user describes. Then confirm each claim the revised shape newly makes about existing code as Step 4 does, re-present it, close with Step 4's reply guidance, and end the turn again.
 - **Prototype first** — run the `$prototype` skill, then fold what it settled into the shape. Then compare the revised shape with the prototype and confirm each claim it newly makes about existing code, both as Step 4 does, re-present it, close with Step 4's reply guidance, and end the turn again.
 - **Second opinion** — run the `$consult-claude` skill for the soundest route given the shape's decisions and risks. Then re-present Step 4's route recommendation with that answer in hand, close with Step 4's reply guidance, and end the turn again.
-- **Approve** — the shape is settled, along with the route the reply took and any deferred item the approval flips. Run the `$backlog` skill once for each deferred item settled as noted. Once every such item is noted, continue to Step 6.
+- **Approve** — the shape is settled, along with the route the reply took and any deferred item the approval flips. When any deferred item is settled as noted, run the `$backlog` skill once with every item settled that way. Once every such item is noted, continue to Step 6.
 
 ## Step 6: Carry Out the Route
 
