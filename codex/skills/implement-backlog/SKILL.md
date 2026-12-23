@@ -110,7 +110,7 @@ Categories: refactor (N), performance (N), testing (N), docs (N)
 
 ### Recommend a Working Set
 
-When no entry is Active, skip the recommendation: a Deferred entry is not a candidate.
+When no entry is Active, skip the recommendation: a Deferred entry is not a candidate. Instead, name each Deferred entry whose revisit condition a check Step 2 left unrun could settle in this session, such as a live probe or a measurement. Say what each check touches, including anything it writes outside this machine and how that is cleaned up.
 
 Pick one specific working set tailored to the active entries. Read the entries again before recommending and weigh, in this order:
 
@@ -132,10 +132,13 @@ Use `request_user_input` to confirm. Combine into the same prompt:
 1. Confirm the recommended working set or pick one of the named alternatives — include only when active entries exist
 2. Whether to remove stale entries — include only when stale entries exist
 3. Resolution for unclear items — include only when unclear entries exist
+4. Which of the named checks to run — include only when no entry is Active and a check was named. Offer running all of them or none, and say in the question that a typed answer can name any other selection.
 
 Skip the call when no item applies.
 
 If the user confirmed stale removal, edit `.turbo/backlog.md` to delete the stale entries.
+
+When the user picked checks, apply the answers to the unclear items first, then run the checks. For each entry a check gave a result for, write the result and its date into the entry's **Why**, remove its **Validated** line with the command lines nested under it, and validate the entry in full as Step 2 does, with the result as evidence. Then repeat this step, leaving out checks already offered and questions already answered.
 
 Rewrite in `.turbo/backlog.md` each Active or Deferred entry whose path, scope, count, consequence, or Type Step 2 corrected, changing only the fields the correction touches, and write the Type Step 2 inferred into each Active entry that lacked one. When that changes an entry's summary, update each **Paired with** line in its counterpart entries that names the old title.
 
@@ -150,7 +153,7 @@ Record the validation on each Active or Deferred entry that Step 2 validated in 
 - **Paths** — repo-relative, every file or directory whose content the verdict rests on: the ones the entry names, and the callers, tests, and configuration Step 2 read to reach the verdict.
 - **Commands** — one line for each fact the verdict rests on that the paths do not pin: a repo-wide search that established something is absent, or a fact outside the repo, such as a dependency's latest release or an upstream issue's state. Have each print the one value the verdict turns on, such as a match count or a release tag. When it cannot reach its source, have it print a value no successful run could print, such as `fetch-failed` when a download fails.
 
-Leave the **Validated** line off an entry when the path check fails for its commit and paths now, when `git -C <root> ls-files --error-unmatch -- <paths>` fails because a path is untracked or ignored, or when a fact its verdict rests on has neither a path nor a command that pins it. A Revisit condition only a person can observe, such as a user report, is exempt and needs no command.
+Leave the **Validated** line off an entry when the path check fails for its commit and paths now, when `git -C <root> ls-files --error-unmatch -- <paths>` fails because a path is untracked or ignored, or when a fact its verdict rests on has neither a path nor a read-only command that pins it. A Revisit condition only a person can observe, such as a user report, is exempt and needs no command.
 
 Compute the **working set** from the confirmed choice. If the working set is empty, stop.
 
