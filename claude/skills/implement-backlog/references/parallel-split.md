@@ -35,6 +35,8 @@ Otherwise, use the ListAgents tool. The extra sessions are the local sessions in
 
 ## Phase 2: Brief Each Extra Session
 
+A session renames itself within seconds of starting. When the latest listing shows an extra session that started less than ten seconds ago, run `sleep 10` and use the ListAgents tool again. Match each extra session by the bracketed ref beside its name, and use the name the latest listing shows.
+
 Send each extra session one message with the SendMessage tool, using this template:
 
 ```
@@ -50,7 +52,9 @@ Working set:
 - [summary] — [Where] — [what the validation established is still to do]
 
 Sets other sessions are working at the same time:
-- [session name]: [each entry's summary, and the files it touches]
+- [session name, with the bracketed ref ListAgents shows beside it]: [each entry's summary, and the files it touches]
+
+A session's name can change. ListAgents shows its current name beside the same ref.
 
 Sets may share files. When your work turns out to change the same code as another session's set, message that session before editing it.
 ```
