@@ -41,7 +41,7 @@ Present a summary showing:
 - Packages set aside, each with the pin that governs it
 - Packages whose newer releases need a higher runtime or platform minimum, each with the minimum they need
 
-Before the strategy question, use AskUserQuestion to ask for each package that needs a higher minimum whether to raise the project's minimum, naming the versions or devices that lose support and the dependents that must raise theirs in lockstep, or to cap the package at the last release the current minimum admits. A project that declares no minimum counts as below every package's declared minimum: there, the raise option declares the package's minimum as the project's pin, in a version manager file, the `engines` field, or a CI setup step, and the cap option holds the package at the last release before it raised its minimum. Add a **Get a second opinion** option, which runs the `/consult-codex` skill for what each option commits to and what reversing it costs. Then resolve the choice with that answer in hand, re-asking when it stays the user's. Apply a raise only when the package is upgraded.
+Before the strategy question, use AskUserQuestion to ask for each package that needs a higher minimum whether to raise the project's minimum, naming the versions or devices that lose support and the dependents that must raise theirs in lockstep, or to cap the package at the last release the current minimum admits. A project that declares no minimum counts as below every package's declared minimum: there, the raise option declares the package's minimum as the project's pin, in a version manager file, the `engines` field, or a CI setup step, and the cap option holds the package at the last release before it raised its minimum. Add a **Get a second opinion** option, which runs the `/consult-codex` skill for what each option commits to and what reversing it costs. Then ask again with that answer in hand. Apply a raise only when the package is upgraded.
 
 When no package or CI action has a major update, skip the strategy question and proceed under All at once.
 
@@ -54,7 +54,7 @@ Use AskUserQuestion for upgrade strategy:
 - **Skip major** — Only upgrade minor and patch versions
 - **Interactive** — Ask for each major update individually
 
-When a major upgrade would force a migration that is costly to reverse, present a **Get a second opinion** option in place of **Interactive**, keeping the question at four options. It runs the `/consult-codex` skill for which strategy the breaking changes warrant. Then resolve the strategy with that answer in hand, re-asking when the choice stays the user's. A freeform answer asking to decide each major update individually selects the Interactive strategy.
+When a major upgrade would force a migration that is costly to reverse, present a **Get a second opinion** option in place of **Interactive**, keeping the question at four options. It runs the `/consult-codex` skill for which strategy the breaking changes warrant. Then ask again with that answer in hand. A freeform answer asking to decide each major update individually selects the Interactive strategy.
 
 ## Phase 3: Research Breaking Changes
 
@@ -185,7 +185,7 @@ When the repository commits a third-party license inventory or bundled license a
 - Update the recorded versions and revisions from the resolved lockfile.
 - Re-copy the unmodified upstream license and notice texts from the resolved revisions and compare them with the bundled copies. Include code a package vendors from another project, whose revision can move on a patch release.
 
-When a package's license, or the license of code it vendors, changed, use AskUserQuestion before accepting the new text: adopt the new license, updating every project license text, attribution, and license exception written for the old one, or cap the package at the last release under the old license. Add a **Get a second opinion** option, which runs the `/consult-codex` skill for what each option commits to and what reversing it costs. Then resolve the choice with that answer in hand, re-asking when it stays the user's. On adopt, raise the package's manifest floor to the first release under the new license, as Step 3 does. On cap, write the cap into the manifest constraint, re-run the install, run Phase 5's checks, revert the Phase 6 changes made for the newer release, and refresh the inventory for the capped release.
+When a package's license, or the license of code it vendors, changed, use AskUserQuestion before accepting the new text: adopt the new license, updating every project license text, attribution, and license exception written for the old one, or cap the package at the last release under the old license. Add a **Get a second opinion** option, which runs the `/consult-codex` skill for what each option commits to and what reversing it costs. Then ask again with that answer in hand. On adopt, raise the package's manifest floor to the first release under the new license, as Step 3 does. On cap, write the cap into the manifest constraint, re-run the install, run Phase 5's checks, revert the Phase 6 changes made for the newer release, and refresh the inventory for the capped release.
 
 ## Phase 7: Verification
 

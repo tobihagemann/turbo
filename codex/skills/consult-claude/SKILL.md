@@ -68,7 +68,7 @@ When an adopted pick's strongest counterargument names a case the pick leaves un
 
 When the consultation was opened to settle a decision, its answer settles only that decision. Treat anything it recommends beyond the pick and what the pick needs to work, such as another resource to handle, as a separate proposal. Confirm that the situation it addresses occurs, by tracing the code paths that reach it or, for a decision outside the code, by checking the source that governs it. Drop the proposal otherwise, and present what remains apart from the pick, as an addition still to be decided.
 
-When the consultation was opened from a pending question, resolve that question with the answer in hand, re-asking the user when the choice stays theirs. Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
+When the consultation was opened from a question put to the user, ask the user that question again with the answer in hand. Resolve any other pending question with it. Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
 ## Rules
 

@@ -42,7 +42,7 @@ Recommend the genuinely best option: place it first and append `(Recommended)` t
 - **Apply** — make the change, then run Step 2's post-fix checks (items 8 and 9) against it
 - **Skip** — leave as-is
 - **Note for later** — run the `$backlog` skill to capture it
-- **Get a second opinion** — run the `$consult-claude` skill for a second opinion on the choice, or the `$consult-oracle` skill when standard approaches have already failed. Then apply, skip, or note the finding with that answer in hand
+- **Get a second opinion** — run the `$consult-claude` skill for a second opinion on the choice, or the `$consult-oracle` skill when standard approaches have already failed. Then ask again with that answer in hand
 
 After an escalation resolves, hold every other decision the user made earlier, in discussion or recorded in the artifact, against that resolution: re-read what the decision was recorded or described as depending on. Where the resolution takes away a part of the design it depended on, name that part and use `request_user_input` to re-ask the decision, under this step's rules for framing a question and its options. Bring the artifact in line with the answer, then run Step 2's post-fix checks (items 8 and 9) against that edit.
 
@@ -65,4 +65,4 @@ Then call `update_plan` to mark this step completed and continue with the next s
 
 ## Rules
 
-- Only edit files, except for a direct action the user chose as **Apply** in Step 3 and the runs Step 2 item 3 and Step 3 call for. Make those runs before the edit or question they verify, in a temp directory outside the repo or in an isolated `git worktree` created there with its own dependency install and discarded afterward. Do not stage, build, or test the shared working tree.
+- Only edit files, except for a direct action the user chose as **Apply** in Step 3 and the runs Step 2 item 3 and Step 3 call for. Make those runs before the edit or question they verify, in a temp directory outside the repo or in an isolated `git worktree` created there with its own dependency install and discarded afterward. Keep that install's lifecycle scripts from setting up git hooks, such as with `HUSKY=0`, since a linked worktree shares the repository's git configuration, and confirm afterward that `git config --local --list` and the hooks directory's listing match a snapshot from before the install. Do not stage, build, or test the shared working tree.
