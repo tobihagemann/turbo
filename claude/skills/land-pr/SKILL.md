@@ -130,8 +130,8 @@ To hand it back, present this message: "PR #`<number>` is not ready to merge: `<
 Otherwise, output the state as text:
 
 - The checks that passed
-- The reviewers who reviewed the head commit
-- Each check whose `title` says its app skipped reviewing the head commit, as on a rate limit or a missing label
+- The reviewers who reviewed the head commit, leaving out a bot that has only reported it could not review
+- Each app or bot that did not review the head commit, with its reason, such as a rate limit, a used-up quota, or a missing label: a check whose `title` says its app skipped reviewing, or a review or conversation comment whose body says the bot could not review
 - Each review request of `type` `Bot` still pending
 - Each unresolved thread, with its author and path
 - Each case left unverified
