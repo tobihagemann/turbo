@@ -112,7 +112,7 @@ Return findings as a single structured markdown block.
 **Effort:** <High|Medium|Low> — <why>
 **Proof nothing weakens:** <the proof, and whether you ran it>
 **Recommended change:** <the concrete change>
-**Re-measure:** <the command or CI figure to compare after the change>
+**Re-measure:** <the command or CI figure to compare after the change; a command must still work in a later session, so it relies on the repository or the CI host, never on a scratch file>
 
 (repeat per finding)
 ```
