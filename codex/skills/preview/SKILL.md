@@ -16,7 +16,7 @@ Resolve what to preview using the first match:
 3. **Conversation context** — prior conversation contains recent work. Extract what changed, where it lives, and the expected behavior.
 4. **App-level discovery** — fresh context with no prior work. Examine entry points, routes, and the README to identify the app's core user-facing flows.
 
-If the resolved scope has no user-visible surface to try (a CLI-only change, a library with no entry point, backend work with no UI to look at), present this message: "Nothing to preview — <one-line reason>." Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
+If the resolved scope has no user-visible surface to try (a CLI-only change, a library with no entry point, backend work with no UI to look at in this or another system), present this message: "Nothing to preview — <one-line reason>." Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.
 
 ## Step 2: Determine Launch Approach
 
