@@ -108,6 +108,8 @@ A lesson whose destination holds its origin needs no write: leave it out of Step
 3. **CLAUDE.md vs. auto memory** — intentional decisions go to CLAUDE.md. Discovered knowledge (gotchas, workarounds, quirks) goes to auto memory.
 4. **Lesson vs. improvement** — if the item is *knowledge to remember*, it's a lesson. If it's *work to do later*, it's an improvement. They don't compete — the same session can produce both.
 
+**Conflicts with the target (mandatory for a lesson whose origin is a file and whose destination is an instruction file, a rules document one points to, a project-named destination, or a user/project skill):** Compare the lesson with the rules already in the target file and in the files it points to. Where they disagree, settle which one holds by what both describe, such as the code, a tool's behavior, a document, or a later statement by the user, never by the lesson or the rule itself. When the lesson holds and the routing rules permit editing the rule's file, have its plan row also name the contradicted rule, its file, and the correction. When the rule holds, drop the lesson. Otherwise treat the lesson as one that needs no write.
+
 ## Step 5: Present Routing Plan
 
 **Skip** when no lesson needs a write, and continue with Step 7.
@@ -144,7 +146,7 @@ Apply approved changes in order:
 
 ## Step 7: Report Outcomes
 
-Output each candidate lesson in the words it was passed, with its origin and its outcome: written (naming each file it landed in and its destination), handed off to the Turbo checkout, filed upstream (with the issue URL), not filed upstream, kept where it is, rejected, failed (with the error), dropped in Step 4 (with the reason), or discarded in Step 3 (with the reason). Mark as moved each lesson whose origin is a file and that was written to a destination other than Auto memory or the backlog, handed off, or filed upstream.
+Output each candidate lesson in the words it was passed, with its origin and its outcome: written (naming each file it landed in and its destination), handed off to the Turbo checkout, filed upstream (with the issue URL), not filed upstream, kept where it is (naming the conflicting rule and its file when a conflict kept it there), rejected, failed (with the error), dropped in Step 4 (with the reason), or discarded in Step 3 (with the reason). Mark as moved each lesson whose origin is a file and that was written to a destination other than Auto memory or the backlog, handed off, or filed upstream.
 
 Then use the TaskList tool and proceed to any remaining task.
 
@@ -155,6 +157,7 @@ Then use the TaskList tool and proceed to any remaining task.
 - Group related insights under a descriptive heading
 - Omit rationale unless the rule would seem arbitrary without it
 - Never include temporary state, in-progress work, or task-specific details
+- When a lesson's origin is a file, keep the limits it states there: whom the lesson covers, the period it applies to, hedges such as "usually", and the date a fact was last checked. They are part of the rule, not temporary state
 - Keep lessons generic—avoid overly concrete examples; state the rule, not the instance
 - Write each rule at the narrowest level that would have prevented the mistake on the next, different case: broader than the instance, narrower than a universal rule. The same correction on two or more cases confirms that level. Test it: an agent reading only the rule, and its reason when given, should produce what the user wanted. When it would not, add the value, name, or exception the rule itself depends on
 - When a rule in the target already lists cases and the lesson would add one more, restate that rule as one principle covering its existing cases and the new one, in place of the old rule, and name that rule in the lesson's plan row. Keep any listed case the principle's wording would not reach, and admit no case the rule's reason excludes. When the list is deliberately closed, or no principle narrower than a universal rule covers the cases, add the case as before
