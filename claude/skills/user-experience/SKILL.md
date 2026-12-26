@@ -24,9 +24,10 @@ Establish what the user actually needs before shaping a solution.
 Translate the need into the right solution rather than the first one that comes to mind.
 
 - Check that the solution addresses the goal, not just the visible symptom.
-- Weigh whether the change adds a step, a screen, or a concept the user must learn, and whether that cost is justified.
+- Weigh whether the change adds a step, a screen, or a concept the user must learn, and whether that cost is justified. When an added step or refusal is there for safety, name the harm it prevents and check whether a neighboring action already allows that same harm just as easily. Leave it out when one does.
 - Check whether an indicator or notice the change adds repeats what an existing surface already tells the user, and prefer relying on that surface.
 - Prefer the path that removes work for the user over one that adds configuration or choices.
+- When the change sets a default, prefer the most likely case over an empty or cautious value, and make it correctable in one step. Keep the empty or cautious value only where a wrong guess would do harm before anyone corrects it.
 - Watch for solving a builder's convenience at the user's expense.
 
 ## Flowing
