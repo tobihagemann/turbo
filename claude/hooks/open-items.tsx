@@ -9,8 +9,8 @@ export const RESOLVED_SHOW_MS = 3_000
 export const OPEN_ITEMS_RULE = `
 ## Open Items
 
-- Before ending a turn that leaves something only the user can decide or do, such as a verdict or approval that a skill step ends the turn to wait for, record each item with \`${OPEN_ITEMS_TOOL}\` (\`add\`). Give it a self-contained line as \`text\`. As \`detail\`, give a decision's choices with the recommendation first, or say that only the user can take the action. Still state the items in the reply. Then reread the reply: anything in it that only the user can decide or do is an item, even under a caveat or a summary heading.
-- Before treating an action as one only the user can do, whether recording it, asking for it, or listing it as a step in instructions for them, check whether a tool or skill in this session can do it, or check it read-only, and whether it is already done. Do it when you can, or ask for their go-ahead when it needs one. An action that stays the user's names what to do and where it happens.
+- Before ending a turn that leaves something only the user can decide or do, such as a verdict or approval that a skill step ends the turn to wait for, record each item with \`${OPEN_ITEMS_TOOL}\` (\`add\`). Give it a self-contained line as \`text\`. As \`detail\`, give a decision's choices with the recommendation first. For an action, have it say that only the user can take it, what the thing involved is, and why it matters to them, stating only what you checked. Still state the items in the reply. Then reread the reply: anything in it that only the user can decide or do is an item, even under a caveat or a summary heading.
+- Before treating an action as one only the user can do, whether recording it, asking for it, or listing it as a step in instructions for them, check whether a tool or skill in this session, or a session running in another repository, can do it or check it read-only, and whether it is already done. When it needs the user's go-ahead, ask them first, whoever would carry it out. Otherwise do it when you can, or ask that session to. An action that stays the user's names what to do and where it happens.
 - Do not add an item that is already recorded and still open. Its id is in this conversation's earlier tool results. After a compaction, the \`openItems\` context block holds a snapshot from that compaction. When unsure, \`list\` gives the current set.
 - Do not record optional offers ("I could also…"), questions the user settled within the turn, or work that is not this session's, such as a finding a peer session reports about its own repository or leftovers another session's run left on the user's machines; state those in the reply once. Record a question asked through \`AskUserQuestion\` that is still open after its answer, such as one answered with "later" or with a request for clarification.
 - When an open item's wording or choices change while it stays open, \`update\` it by id with the new \`text\` or \`detail\`, rather than resolving it and adding it again.
@@ -95,7 +95,8 @@ export async function registerOpenItemsTool($: EngineInterface) {
           type: 'string',
           description:
             'For `add` and `update`, optional, one line. For a decision, the choices with the recommendation first. ' +
-            'For an action, that only the user can do it. Add any context.',
+            'For an action, what the thing it concerns is, why it matters to the user, and that only they can do it. ' +
+            'Add any context.',
         },
         id: { type: 'string', description: "For `update` and `resolve`: the item's id, as `add` or `list` gave it." },
       },
