@@ -8,7 +8,7 @@ Turbo is developed and tested on macOS and runs on Linux. On Windows, run Claude
 
 ## Accounts and Tools
 
-- **A coding agent plan with headroom.** Pipeline workflows are context-heavy. Both editions work best with higher-tier plans, such as Claude Max or ChatGPT Pro.
+- **A coding agent plan with headroom.** Pipelines are context-heavy. Both editions work best with higher-tier plans, such as Claude Max or ChatGPT Pro.
 - **The other coding agent, for peer review.** `/finalize` uses it through [`/peer-review`](../claude/skills/peer-review/SKILL.md). The Claude edition uses the Codex CLI, which needs ChatGPT Plus or higher. The Codex edition uses the Claude Code CLI, which needs a Claude subscription.
 - **[GitHub CLI](https://cli.github.com/)** (required). Powers PR and issue operations.
 - **Node.js and `jq`.** Setup uses Node.js to install the CLIs, and the PR comment skills use `jq` to page through review threads.
@@ -46,7 +46,7 @@ Turbo builds on infrastructure your project already has:
 
 - **Tests:** The [`/polish-code`](../claude/skills/polish-code/SKILL.md) loop inside [`/finalize`](../claude/skills/finalize/SKILL.md) runs your test suite and reviews coverage gaps. Without tests, there's no safety net. If your project has none, [`/smoke-test`](../claude/skills/smoke-test/SKILL.md) can fill the gap by launching your app and driving it through the [testing tools](#browser-and-ui-testing-tools) in the same loop, but real tests are always better.
 - **Linters and formatters:** The [`/polish-code`](../claude/skills/polish-code/SKILL.md) loop runs your formatter and linter before code review. If you don't have one, style issues slip through.
-- **Pre-commit hooks:** When [`/finalize`](../claude/skills/finalize/SKILL.md) commits, it triggers any pre-commit hooks you have configured and fixes hook failures before retrying. If your project uses tools like `husky`, `lint-staged`, or `pre-commit`, Turbo works with them automatically.
+- **Pre-commit hooks:** When [`/ship-together`](../claude/skills/ship-together/SKILL.md) commits at the end of [`/finalize`](../claude/skills/finalize/SKILL.md), the commit triggers any pre-commit hooks you have configured, and the skill fixes hook failures before retrying. If your project uses tools like `husky`, `lint-staged`, or `pre-commit`, Turbo works with them automatically.
 - **Existing analysis tools:** [`/assess-technical-debt`](../claude/skills/assess-technical-debt/SKILL.md) leans on integrated tools (`lizard`, `jscpd`) when your project already has them.
 
 ## Browser and UI Testing Tools

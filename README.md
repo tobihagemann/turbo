@@ -47,8 +47,8 @@ $turbo:plan add password reset to the app
 What you'll need:
 
 - macOS or Linux. On Windows, use WSL.
-- A Claude Code or Codex plan with headroom. Pipeline workflows are context-heavy, so higher-tier plans work best.
-- Codex (for the Claude Code edition) or Claude Code (for the Codex edition), which `/finalize` uses for peer review. You can swap in your own review setup.
+- A Claude Code or Codex plan with headroom. Pipelines are context-heavy, so higher-tier plans work best.
+- Codex (for the Claude Code edition) or Claude Code (for the Codex edition), which `/peer-review` uses inside pipelines like `/finalize`. You can swap in your own review setup.
 - The [GitHub CLI](https://cli.github.com/).
 
 See [requirements](docs/requirements.md) for what setup changes on your machine and what your project should have.
