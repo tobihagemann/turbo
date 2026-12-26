@@ -2,11 +2,19 @@
 
 The [workflow guide](../docs/workflows.md) diagrams are authored in draw.io (`how-plan-connects.drawio` and `how-finalize-connects.drawio`), each rendered to a sibling `.svg`. Not Mermaid.
 
-## Collaboration Workflow
+## Layout Workflow
 
-The user does visual positioning in draw.io (drag and drop); Claude handles XML-level consistency (spacing, sizing, alignment, gap normalization). Visual positioning is what draw.io excels at. Precise numerical consistency (uniform gaps, aligned coordinates, matching sizes) is tedious in the GUI but straightforward via XML edits.
+Do the whole layout yourself by editing the `.drawio` XML: place containers and pills, route arrows, and apply the design rules below. Hand no positioning to the user.
 
-When the user shares a screenshot or says they moved things around, read the `.drawio` file and audit for consistency issues (gaps, sizes, positions, arrow anchors) rather than trying to redesign the layout. The user's spatial arrangement is intentional; Claude's job is to clean up the numbers.
+Judge the result by eye. After each change, render the diagram to an image in the scratchpad directory and read it, through the Bash tool (`dangerouslyDisableSandbox: true`):
+
+```bash
+/Applications/draw.io.app/Contents/MacOS/draw.io --export --format png --output <out.png> <input.drawio>
+```
+
+Look for overlapping boxes, arrows that cross a container or share a segment, clipped or misplaced labels, and uneven gaps. Fix what you find and render again until the image is clean, then export the SVG.
+
+When the user did move something by hand, keep their arrangement and bring gaps, sizes, and positions in line with the rules.
 
 ## SVG Export
 
@@ -22,7 +30,7 @@ Never hand-edit a draw.io SVG. Even for trivial string replacements, update the 
 
 # Design Rules
 
-All values are multiples of 10 to align with draw.io's 10px grid.
+All values are multiples of 10 to align with draw.io's 10px grid, unless a rule says otherwise.
 
 ## Overall Layout
 
@@ -33,27 +41,18 @@ Put the pipeline the diagram is about at the center and arrange what it connects
 ## Shapes
 
 - **Pills** (skill references, steps): **150x40**, arcSize=50
-- All pills use the same dimensions regardless of text length
+- All pills use the same dimensions regardless of text length, except the entry pill above the main container: **180x50**
 
 ## Container Padding
 
-- **Width**: 30px padding on each side (recursive):
-  - Pill containers: 30 + 150 + 30 = w:**210**
-  - Phase sub-containers: 30 + 150 + 30 = w:**210**
-  - /finalize: 30 + 210 + 30 = w:**270**
-  - /review-code: 30 + (6x150 + 5x20) + 30 = w:**1060** (parallel layout)
-  - /self-improve: **390** (2-column layout with output pills at x=210)
-- **Height top padding**: first pill at y=**50** (detail containers) or y=**40** (phase sub-containers)
+- **Width**: 30px padding on each side, 150 per pill column, 20 between columns: one column **210**, two **380**, three **550**
+- **Height top padding**: first pill at y=**50**
 - **Height bottom padding**: **20**
 
 ## Internal Spacing
 
-- First pill y: **50** (detail containers) or **40** (phase sub-containers)
 - Vertical gap between pills: **20**, or **40** when the arrow between them carries a label
-- Pill y positions in detail containers: **50, 110, 170, 230, 290, 350, 410**
-- Pill y positions in phase sub-containers: **40, 100, 160, 220**
-- Gap between phases inside /finalize: **20**
-- Phase y positions inside /finalize: **50, 170, 290, 410**
+- Pill y positions with unlabeled arrows: **50, 110, 170, 230, 290, 350, 410**
 
 ## Inter-Container Spacing
 
@@ -67,7 +66,7 @@ Put the pipeline the diagram is about at the center and arrange what it connects
 
 ## Positions
 
-- All container x,y on the **10-grid** (multiples of 10, >= 40)
+- All container x,y on the **10-grid** (multiples of 10), or on a multiple of 5 where centering a container under another needs it
 - Use simple hyphens, not em dashes, in labels
 
 ## Arrows
@@ -87,12 +86,12 @@ Put the pipeline the diagram is about at the center and arrange what it connects
 
 When deciding whether a sub-skill gets its own expansion swimlane or stays as a pill inside the parent:
 
-- **Single-call wrappers stay as pills.** A skill whose only job is a single `/codex-exec` invocation should be shown as a pill inside the parent container, with a solid arrow to a sibling `/codex-exec` pill. Do NOT give it a separate expansion container — the expansion would add no information.
+- **Single-call wrappers stay as pills.** A skill whose only job is a single `/codex-exec` invocation should be shown as a pill inside the parent container, with a solid arrow to a sibling `/codex-exec` pill. Give it no separate expansion container, which would add no information.
 - **Multi-step skills get their own container.** Skills with a meaningful internal flow (e.g., `/refine-plan` with review → evaluate → apply → re-run) earn their own swimlane.
 
 When encoding routing decisions (one step branches to multiple paths):
 
-- **Use dashed labeled arrows, not label pills.** From the branching step, draw a dashed arrow to each target pill, with the branch label as the edge value (e.g., `direct`, `plan`, `ship`, `split`). Do NOT insert intermediate label pills — they add a box without a corresponding step.
+- **Use dashed labeled arrows, not label pills.** From the branching step, draw a dashed arrow to each target pill, with the branch label as the edge value (e.g., `direct`, `plan`, `ship`, `split`). Leave out intermediate label pills, which add a box without a corresponding step.
 - Match the style from existing examples: `/ship`'s branches to `/ship-together` and `/split-and-ship` and `/discuss-change`'s Confirm shape → /implement / /draft-plan pattern both use this convention.
 
 When an arrow crosses a container boundary to invoke another skill:
@@ -111,20 +110,4 @@ When an arrow crosses a container boundary to invoke another skill:
 
 # Terminal Captures
 
-The [Claude Code mod guide](../docs/claude-code-mod.md) shows the mod as terminal windows (`mod-*.svg`) captured from a real session.
-
-1. Run Claude Code in a scratch project inside a 124-column tmux pane (`tmux new-session -x 124`). Seed the state the shot shows through prompts.
-2. Read the pane back with `tmux capture-pane -p -e -N` and cut the frame to the lines the shot shows, starting below Claude Code's welcome header, which prints the version and the project path. For a shot of something transient, such as a spinner or a notice that times out, save a frame every half second while it runs and pick from those.
-3. tmux reports a background only on cells that carry text, while the terminal paints a highlighted block, such as a submitted prompt, across its full width on every line. Set that background at the start of each of the block's lines and pad the lines to the pane width.
-4. Strip OSC 8 hyperlinks, since they carry absolute paths and session URLs. Drop indicators specific to this machine, such as `← N agents` or an IDE's `[⧉ In <file>]` in the prompt. Remove them rather than blanking them, so the cursor stays beside the `❯`.
-5. Replace `\e[39m` with `\e[38;2;196;196;196m`. freeze ignores the default-foreground reset, and the explicit color keeps the bold and background that a full `\e[0m` reset would end. freeze ignores the default-background reset too, so a highlight such as a selected dialog tab runs on to the end of its line: replace `\e[49m` with the window color, `\e[48;2;23;23;23m`. freeze also ignores reverse video, which marks a focused button, so replace `\e[7m` with an explicit background and foreground. Claude Code draws the prompt's cursor in reverse video too: drop the `\e[7m` that follows `❯` on the prompt line, so the shot shows no cursor block.
-6. Render the frame with [freeze](https://github.com/charmbracelet/freeze):
-
-   ```bash
-   freeze <frame.ansi> --language ansi --window --padding 20,64,20,24 --border.radius 8 --line-height 1.3 --font.family "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" -o assets/mod-<name>.svg
-   ```
-
-   The font stack keeps freeze from embedding a 370 KB font. The wider right padding absorbs fallback fonts that run wider than JetBrains Mono.
-7. freeze drops bold, so add `font-weight="bold"` to each `<tspan>` the frame sets bold. Bold starts at `\e[1m` and lasts across color changes until `\e[0m` or `\e[22m`. Strikethrough survives, but freeze puts its `text-decoration` on an empty `<tspan>` ahead of the text, so move it onto the `<tspan>` that follows.
-8. freeze flows each line's `<tspan>`s one after another, so a glyph the font lacks, such as `⎿`, falls back to a font of another width and shifts everything after it on the line. Pin each `<tspan>` to its terminal column: give it an `x` of the line's `x` plus its zero-based column times one cell width, 0.6 times the font size. A viewer without JetBrains Mono falls back to a font whose cells run wider or narrower, so a pinned run would overlap the next or leave a gap. To hold each run to its columns, give each `<tspan>` of two or more columns a `textLength` of its column count times the cell width, with `lengthAdjust="spacing"`. Check the result in a browser, since `rsvg-convert` picks a font whose cells match and hides the drift.
-9. Confirm that `grep -E '/Users/|-Users-|/private/tmp/|file://|claude\.ai/code' assets/mod-*.svg` prints nothing. A Bash call in the shot prints the scratch project's absolute path, which encodes the user name as `-Users-<name>-`, so shorten that path in the frame before rendering.
+Before capturing or re-rendering a `mod-*.svg` or another terminal shot, read `assets/terminal-captures.md`.
