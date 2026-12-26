@@ -58,7 +58,7 @@ CI keeps getting slower, /turbo:assess-development-speed
 /turbo:create-issue for the flaky upload test
 
 # Tidying memory and .turbo/ (Claude Code)
-/turbo:dream  ← consolidate memory notes, move what belongs in the repo, trim CLAUDE.md files, then pick what to delete from .turbo/
+/turbo:dream  ← consolidate memory notes, move what belongs in the repo, trim instruction files, then pick what to delete from .turbo/
 
 # Checking in on the session (Claude Code)
 /turbo:resolve-open-items  ← walk the open items listed above the prompt
