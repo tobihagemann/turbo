@@ -13,6 +13,7 @@ Sentence-level and section-level rules for the prose inside a skill.
 - Prefer Qualitative Descriptions for Judgment Calls
 - Avoid Time-Sensitive Information
 - Avoid Redundant Rules Sections
+- Leave Out Reading-Aid Pointers
 - Provide a Default Rather Than Too Many Options
 - Verify Code Fence Pairing After Multi-Template Edits
 
@@ -92,6 +93,13 @@ Don't include information that will become outdated:
 ## Avoid Redundant Rules Sections
 
 A Rules section should only contain information not already conveyed by the skill body. Before adding a rule, check whether the Process, workflow steps, or tables already encode the same behavior. If they do, the rule is wasted tokens.
+
+## Leave Out Reading-Aid Pointers
+
+A loaded `SKILL.md` is in context as a whole, so a pointer that only says where to look, such as "see the criteria below", tells the agent nothing. Delete the pointer, or move the content to the step that uses it. Name another section of the same file only to pick a branch. An instruction that acts on content elsewhere in the file, such as "run the checks below" or "present them in the output format below", is not a reading aid and stays.
+
+- ✗ **Avoid**: "One of `<a>`, `<b>`, or `<c>` — see criteria below"
+- ✓ **Good**: "**Creating new content?** → Follow "Creation workflow" below"
 
 ## Provide a Default Rather Than Too Many Options
 

@@ -68,7 +68,7 @@ Categorize updates:
 
 ## Step 3: Report Findings
 
-If the discovery tool is not installed, suggest the installation command (see Step 2 notes column). If no tool exists for the ecosystem, fall back to manual version checking via web search.
+If the discovery tool is not installed, suggest the installation command from Step 2's notes column. If no tool exists for the ecosystem, fall back to manual version checking via web search.
 
 If no updates are available, report that dependencies are up to date. Otherwise, report each update in the output format below, followed by the Overall Verdict.
 

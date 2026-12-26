@@ -12,8 +12,10 @@ How to phrase tool invocations so the executing agent uses the right mechanism w
   - Keep Parallel Review/Analysis Subagents Read-Only on the Shared Tree
   - Keep Contended Test Tiers From Colliding in the Fan-Out
 - Dispatching Bash Tool Calls
+- Naming Deferred Tools
 - Using AskUserQuestion
   - Output Content as Text Before AskUserQuestion
+  - End the Turn When the User Needs Time
   - Ask in the Reader's Vocabulary
   - Recommend Only From What the Agent Can Observe
   - Prefer AskUserQuestion Gates over Anti-Skip Prose Rules
@@ -121,11 +123,20 @@ When a skill's Bash invocation needs non-default parameters (`timeout`, `dangero
 - ✗ **Avoid**: "Wrap the command in a shell `timeout` of 1 hour: `timeout 3600 X`."
 - ✓ **Good**: "Run X via the Bash tool (`timeout: 600000`, do not set `run_in_background`)."
 
-The parenthetical names parameters and values directly, parallel to (`model: "opus"`) for Agent calls. The Bash tool stays foreground when `run_in_background` is omitted, so "do not set `run_in_background`" is the correct foreground phrasing for Bash calls (unlike the Agent tool, whose subagents always run in the background — see Dispatching Agent Tool Calls above). The Bash `timeout` maximum for a foreground call (600000 ms) is enforced: a larger value is not honored — the harness backgrounds the call immediately and hard-kills it at 600s, truncating output. Cap a foreground call at `timeout: 600000`. A command that overruns that window is normally force-backgrounded: the result carries a task ID, and the command runs to completion recoverable from its output file. A skill whose command can overrun should say how to recover it. Rarely the command is hard-killed instead, giving an error exit reading `Command timed out after <duration>` with no task ID and no output file; that signature is a timeout, so never route it into a retry-on-crash rule that would re-run the work from scratch. Reach for a shell wrapper like GNU `timeout` only when the Bash tool's parameter cannot achieve the goal.
+The parenthetical names parameters and values directly, parallel to (`model: "opus"`) for Agent calls. The Bash tool stays foreground when `run_in_background` is omitted, so "do not set `run_in_background`" is the correct foreground phrasing for Bash calls (unlike the Agent tool, whose subagents always run in the background — see Dispatching Agent Tool Calls above). The harness caps a foreground call's `timeout` at 600000 ms, so write no larger value. A command that overruns that window, or that runs past about 3 minutes in a subagent, is normally force-backgrounded: the result carries a task ID, and the command runs to completion recoverable from its output file. A skill whose command can overrun either limit should say how to recover it. Rarely the command is hard-killed instead, giving an error exit reading `Command timed out after <duration>` with no task ID and no output file; that signature is a timeout, so never route it into a retry-on-crash rule that would re-run the work from scratch. Reach for a shell wrapper like GNU `timeout` only when the Bash tool's parameter cannot achieve the goal.
 
 A skill that starts a long-running process should say to leave a trailing `&` off a `run_in_background` call. Backgrounding twice reports success within seconds while the process is either dead with its wrapper or orphaned still holding its port, so both a green exit code and a readiness probe can lie about it. In a session that runs unattended, such as a `-p` run or a cloud session, the harness stops a `run_in_background` command after 30 minutes, or 10 in a `-p` run given its prompt as text, unless the call carries a longer `timeout`, up to 2 hours. A local interactive session has no such limit, but a skill cannot tell which kind it runs in, so give any process that may outlive the shorter default the maximum: (`run_in_background: true`, `timeout: 7200000`).
 
 When a skill is invoked with arguments, the harness replaces `$ARGUMENTS` and the 0-based positional placeholders `$0`…`$N` throughout the loaded `SKILL.md` body, fenced shell snippets included, while the file on disk stays unchanged. Keep positional parameters out of `SKILL.md` shell snippets, including awk field references like `$1`: use named variables, loop over explicit values, or move the logic into a file under `scripts/`, which the harness does not substitute.
+
+A snippet in a skill runs in the user's shell, often zsh. Brace a variable that a colon follows, as in `"${ref}:lib/<file>"`, since zsh reads the `:l` in `$ref:lib/<file>` as a modifier that lowercases the value and drops the `:l`, quoted or not. Other letters, such as `a`, `c`, `h`, `r`, `s`, and `t`, mangle the value too or fail with `bad substitution`.
+
+## Naming Deferred Tools
+
+The harness lists deferred tools by name and tells the agent how to load one. Write the instruction as a plain directive that names the tool, and leave out `ToolSearch` load steps.
+
+- ✗ **Avoid**: "Load the Monitor tool with `ToolSearch`, then use it to tail the app logs."
+- ✓ **Good**: "Use the Monitor tool to tail the app logs."
 
 ## Using AskUserQuestion
 
@@ -144,7 +155,14 @@ When a skill presents structured content (tables, plans, reports) before asking 
 
 - ✗ **Avoid**: "Present the test plan to the user with `AskUserQuestion` before executing."
 - ✗ **Avoid**: "Show the drafted context to the user via `AskUserQuestion` for approval."
-- ✓ **Good**: "Output the plan as text. Then use `AskUserQuestion` to ask for approval."
+- ✓ **Good**: "Output the test plan as text. Then use `AskUserQuestion` to ask for approval."
+
+### End the Turn When the User Needs Time
+
+When a step hands the user something to try or read at their own pace and waits for a verdict, such as a running app, a prototype, or the summary of a drafted implementation plan, end the turn in place of `AskUserQuestion`. State how to reply, close with "Then end the turn.", and follow with a step that acts on the user's reply. Inside a discussion or a revision loop, continue from the reply in the same step. Approval of a draft the skill is about to write or post, such as a test plan, an issue, or a reply, keeps the `AskUserQuestion` gate described above.
+
+- ✗ **Avoid**: "Give the user the prototype's path. Then use `AskUserQuestion` to ask whether it settled the questions."
+- ✓ **Good**: "Give the user the prototype's path. Close with how to reply once they have tried it: say it settled the questions, or describe what to change. Then end the turn."
 
 ### Ask in the Reader's Vocabulary
 

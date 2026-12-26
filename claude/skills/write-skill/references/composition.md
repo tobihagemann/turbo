@@ -1,11 +1,12 @@
 # Cross-Skill Composition
 
-How skills depend on, invoke, and fan out to other skills.
+How skills depend on, invoke, fan out to, and hand files to other skills.
 
 ## Contents
 
 - Cross-Skill Dependencies
 - Explicitly Invoke Skills When the Verb Matches a Skill Name
+- Keep Execution Steps Out of the Files a Skill Produces
 - Keep One Concern's Fan-Out Inside One Skill
 
 ## Cross-Skill Dependencies
@@ -42,6 +43,13 @@ When a step body uses an action verb that is also the name of an existing skill,
 - ✓ **Good**: "If a check fails, run the `/<verb>` skill."
 
 This complements the explicit numbered-step rule above by covering verb collisions inside step bodies.
+
+## Keep Execution Steps Out of the Files a Skill Produces
+
+A file that describes work to be done, such as an implementation plan, holds what to build and how to verify it. Leave out the protocol for running that work, such as task tracking hints, skills to load, a closing QA step, or commit instructions. Put those in the skill that consumes the file, so the file stays readable outside that run. A file whose subject is the run itself keeps them: a handoff or a loop ledger names the next step, and a test plan names the tool that drives the app.
+
+- ✗ **Avoid**: A plan file that ends with "Run the `/<qa-skill>` skill."
+- ✓ **Good**: The plan file states what to build and how to verify it, and `/<implement-skill>` runs `/<qa-skill>` after applying it.
 
 ## Keep One Concern's Fan-Out Inside One Skill
 

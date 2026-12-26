@@ -8,6 +8,7 @@ Foundational decisions that apply to every skill: what to include, what to leave
 - Delete Sentences That Change Nothing
 - Skill Files Are Instructions, Not Documentation
 - Retire the Guardrail a New Rule Makes Unreachable
+- Fix the Reading Side of a Misread Artifact First
 - Set Appropriate Degrees of Freedom
 - Test with All Models You Plan to Use
 
@@ -65,6 +66,10 @@ Run the check at the moment a rule is added or changed rather than as a later cl
 The tell is a change that removes the condition rather than discouraging it: the harness no longer exposes the mode, the interface no longer accepts the input, or the new rule strips the precondition the guardrail needs, leaving it nothing to fire on in any run that follows the rule.
 
 Keep the guardrail when the condition survives the rule. A prohibition constrains what the agent should do without removing what it can do, so anything guarding against the agent's own drift stays, as does every fallback for a cause the rule does not reach: harness errors, unavailable tools, and the divergences a project records deliberately.
+
+## Fix the Reading Side of a Misread Artifact First
+
+When a skill misreads an artifact another skill wrote, check whether a rule in the reading skill alone handles the artifacts that exist today. When it does, stop there. Add a rule to the writing skill only when the reading rule depends on structure the artifact does not carry yet. A matching rule on the other side for symmetry adds drafting work and prevents nothing.
 
 ## Set Appropriate Degrees of Freedom
 

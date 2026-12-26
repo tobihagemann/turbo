@@ -16,7 +16,7 @@ Each repo keeps its backlog at `.turbo/backlog.md` relative to that repo's root.
 Gather from context or `$ARGUMENTS`, for each improvement to note:
 
 - **What**: One-line summary of the improvement
-- **Type**: One of `direct`, `investigate`, or `plan` — see criteria below
+- **Type**: One of `direct`, `investigate`, or `plan`
 - **Category**: One of `refactor`, `performance`, `reliability`, `readability`, `testing`, `docs`, `dx` (developer experience), or `feature`
 - **Where**: File path(s) and/or area of the codebase affected
 - **Why**: Brief rationale — what's the benefit? For a defect or risk, whether it was observed in use or derived from reading code or a review.

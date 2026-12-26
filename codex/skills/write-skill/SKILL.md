@@ -13,8 +13,8 @@ This skill guides the creation of effective skills. Authoring guidance is split 
 | [references/structure.md](references/structure.md) | Frontmatter, naming, descriptions, progressive disclosure, file layout |
 | [references/writing.md](references/writing.md) | Prose rules: terminology, phrasing, conditions, thresholds |
 | [references/workflows.md](references/workflows.md) | Step/phase structure, feedback loops, exit signals, output patterns |
-| [references/composition.md](references/composition.md) | Depending on, invoking, and fanning out to other skills |
-| [references/tools.md](references/tools.md) | `spawn_agent`, `request_user_input`, and MCP tool invocation |
+| [references/composition.md](references/composition.md) | Depending on, invoking, and fanning out to other skills, and what belongs in files they hand each other |
+| [references/tools.md](references/tools.md) | `spawn_agent`, `request_user_input`, and MCP tool invocation, and shell snippets |
 | [references/evaluation.md](references/evaluation.md) | Evaluations, iterating on a skill from observed behavior, and trimming an accreted section |
 | [references/scripts.md](references/scripts.md) | Skills that bundle executable code |
 | [references/harness.md](references/harness.md) | Harness tool names, sandbox and approval modes, sub-agent limits, and discovery paths |
@@ -84,8 +84,8 @@ Before writing SKILL.md, read [references/principles.md](references/principles.m
 Then read the references matching what this skill does:
 
 - Multi-step or looping workflow → [references/workflows.md](references/workflows.md), plus [references/tools.md](references/tools.md) when it gates on user input
-- Depends on or fans out to other skills → [references/composition.md](references/composition.md), plus [references/tools.md](references/tools.md) when it fans out
-- Dispatches `spawn_agent`, `request_user_input`, or MCP calls → [references/tools.md](references/tools.md)
+- Depends on or fans out to other skills, or writes a file another skill consumes → [references/composition.md](references/composition.md), plus [references/tools.md](references/tools.md) when it fans out
+- Dispatches `spawn_agent`, `request_user_input`, or MCP calls, or contains shell snippets → [references/tools.md](references/tools.md)
 - Bundles executable scripts → [references/scripts.md](references/scripts.md)
 - Targets a specific harness primitive, or depends on an exact tool name, limit, or discovery path → [references/harness.md](references/harness.md)
 

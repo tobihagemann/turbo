@@ -10,8 +10,10 @@ How to phrase tool invocations so the executing agent uses the right mechanism w
   - Skill Mentions Don't Fan Out on Their Own
   - Keep Parallel Review/Analysis Sub-Agents Read-Only on the Shared Tree
   - Keep Contended Test Tiers From Colliding in the Fan-Out
+- Writing Shell Snippets
 - Using request_user_input
   - Output Content as Text Before request_user_input
+  - End the Turn When the User Needs Time
   - Ask in the Reader's Vocabulary
   - Recommend Only From What the Agent Can Observe
   - Gate Genuine Blockers; Leave the Agent's Own Judgment to the Agent
@@ -95,9 +97,13 @@ Where sub-agents run such a tier, have the orchestrator direct each to redirect 
 - ✓ **Good** (fan-out judges that tier): "When the change under review is what that tier exists to exercise, so that judging it at all requires running the tier, direct each branch instead to provision its own isolated instance of the resource, prepare it through the project's own setup path, run against it, and tear it down afterward. One shared instance carrying an instruction to run a single branch at a time is not sufficient, since nothing enforces that across branches. When a branch's own instance cannot be provisioned, the tier is left unrun and reported as such."
 - ✓ **Good** (branches run the tier): "Direct every branch that runs a test suite to redirect the runner's output to a file in its own scratch directory and read the file."
 
+## Writing Shell Snippets
+
+A snippet in a skill runs in the user's shell, often zsh. Brace a variable that a colon follows, as in `"${ref}:lib/<file>"`, since zsh reads the `:l` in `$ref:lib/<file>` as a modifier that lowercases the value and drops the `:l`, quoted or not. Other letters, such as `a`, `c`, `h`, `r`, `s`, and `t`, mangle the value too or fail with `bad substitution`.
+
 ## Using request_user_input
 
-When a skill needs structured user input, reference the tool by name (`request_user_input`) instead of vague phrasing like "ask the user" or "wait for user confirmation." For required choices, the User Input Gates in the edition’s `ADDITIONS.md` select the blocking, asynchronous, or chat form available in that mode. Keep explicit text handoffs for out-of-session work.
+When a skill needs structured user input, reference the tool by name (`request_user_input`) instead of vague phrasing like "ask the user" or "wait for user confirmation." For required choices, the User Input Gates in the edition’s `ADDITIONS.md` select the blocking, asynchronous, or chat form available in that mode. Keep explicit text handoffs for out-of-session work and for what the user needs time to try or read.
 
 - ✗ **Avoid**: "Ask the user which option they prefer."
 - ✓ **Good**: "Use `request_user_input` to determine which option the user prefers."
@@ -112,7 +118,14 @@ When a skill presents structured content (tables, plans, reports) before asking 
 
 - ✗ **Avoid**: "Present the test plan to the user with `request_user_input` before executing."
 - ✗ **Avoid**: "Show the drafted context to the user via `request_user_input` for approval."
-- ✓ **Good**: "Output the plan as text. Then use `request_user_input` to ask for approval."
+- ✓ **Good**: "Output the test plan as text. Then use `request_user_input` to ask for approval."
+
+### End the Turn When the User Needs Time
+
+When a step hands the user something to try or read at their own pace and waits for a verdict, such as a running app, a prototype, or the summary of a drafted implementation plan, end the turn in place of `request_user_input`. State how to reply, close with "Then end the turn.", and follow with a step that acts on the user's reply. Inside a discussion or a revision loop, continue from the reply in the same step. Approval of a draft the skill is about to write or post, such as a test plan, an issue, or a reply, keeps the `request_user_input` gate described above.
+
+- ✗ **Avoid**: "Give the user the prototype's path. Then use `request_user_input` to ask whether it settled the questions."
+- ✓ **Good**: "Give the user the prototype's path. Close with how to reply once they have tried it: say it settled the questions, or describe what to change. Then end the turn."
 
 ### Ask in the Reader's Vocabulary
 
