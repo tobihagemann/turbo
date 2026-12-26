@@ -35,30 +35,7 @@ If unsure, do not load.
 
 When the fix changes how a value is constructed, grep for every other site that constructs it and fix the ones carrying the same defect; treat these siblings as part of the same change. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
 
-**When a plan governs the work and one subagent per step was settled on for it**, the Implementation Steps go to subagents, and this session reviews what each one returns. Use `TaskCreate` to create a task for each Implementation Step, then take them in order, one at a time. When the "Make the change" task or a handoff names an Implementation Step to continue from, keep the Implementation Step tasks TaskList already shows, create only the missing ones, and start at that step.
-
-Before each spawn, capture `git status --short` and run `git stash create`, which snapshots the working tree without changing it and prints nothing when the tree is clean.
-
-Spawn a single subagent (`model: "opus"`, no `name`). Wait for it to report before continuing; do not relaunch it if it has not yet reported. Its prompt directs it to read `${CLAUDE_SKILL_DIR}/references/step-implementer.md`, and gives:
-
-- The plan's path and the Implementation Step to implement
-- What earlier Implementation Steps changed that this one builds on, and anything they left for it to finish
-- The task-specific skills from Step 2 that this Implementation Step's work matches
-- The checks it must pass
-- A cap on any verification whose count the plan leaves open, such as mutation runs
-
-When it reports, stop it with `TaskStop` on its agent ID, which also ends any background command it left running; a reply that it is not running needs nothing further. Then review what it changed against the plan: `git diff <snapshot>`, or `git diff HEAD` when the tree was clean, shows its changes to tracked files, and `git status --short` compared with the capture shows the files it added. Run the checks the prompt named. Then settle everything the report leaves open before the next Implementation Step starts:
-
-- Make a small correction in this session.
-- Give larger rework, or a block this session can clear, to a new subagent for the same Implementation Step, passing along what the first one reported.
-- Take a block or a deviation that changes what the plan delivers to the user with `AskUserQuestion`, and carry out the answer through one of the two routes above. When that question turns on how a surface looks or an interaction behaves, and an answer in prose would leave the user guessing, add a **Prototype it first** option and hold the concrete options to three so the question stays within the four-option limit. It runs the `/prototype` skill on that unknown, then asks the question again with the prototype in hand.
-- Carry a gap that a later Implementation Step's work closes into that step: name it in that step's prompt, and confirm it closed when reviewing what that step changed.
-
-Mark the Implementation Step's task completed once nothing is left open.
-
-When Implementation Steps remain, check for a context signal. Call the `mcp__turbo__context-level` tool: a reading of 30% or less remaining is one. A request from the user to compact, arriving since the session last compacted, is the other. When the reading is 30% or less and the user has not asked to compact, use `AskUserQuestion` to ask whether to compact before the next Implementation Step: "Handoff, then compact", marked recommended, or keep going in this session. On "Handoff, then compact", or when the user asked to compact, run the `/handoff` skill, or, when this session already wrote a handoff, edit that file. Point its next step at continuing this step from the next Implementation Step of the plan at its path, one subagent per step, and have it name any gap carried into a later Implementation Step. Use `TaskUpdate` to set the "Make the change" task's description to that same next step and leave that task in progress. Then call the `mcp__turbo__compact-and-continue` tool with the handoff's path, and end the turn, telling the user that the session compacts and continues on its own, and that if it does not, they should run `/compact` and then reply "continue".
-
-When the user asks how a running subagent is doing, read its progress from the same comparison against the capture. When the user asks to change its course, message it with the SendMessage tool. After a subagent has reported, changes go through the routes above.
+**When a plan governs the work and one subagent per step was settled on for it**, read `${CLAUDE_SKILL_DIR}/references/step-dispatch.md` and follow it, including when this session resumes the step after a compaction. The script it calls `step-copy.sh` runs as `bash ${CLAUDE_SKILL_DIR}/scripts/step-copy.sh`, and the guidelines it calls `step-implementer.md` are at `${CLAUDE_SKILL_DIR}/references/step-implementer.md`.
 
 ## Step 4: Run Verification
 

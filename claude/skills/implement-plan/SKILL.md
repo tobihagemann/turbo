@@ -61,7 +61,7 @@ Project the read's share of the context window before the bulk of it. With one B
 **When the projection is above 25%**, output as text that reading the plan's files is projected to take that share of the context window, with the number of files still unread. Then use `AskUserQuestion` to ask how to implement the plan:
 
 - **Implement in this session** — this session reads the remaining files and implements every step itself, and will likely need to compact before QA. Mark it recommended when the projection is 50% or less.
-- **One subagent per step** — the remaining files stay unread here, and each Implementation Step goes to a fresh subagent that reads what its step names. Every subagent gathers its own context, so the run takes longer and uses more tokens overall. Mark it recommended when the projection is above 50%.
+- **One subagent per step** — the remaining files stay unread here, and each Implementation Step goes to a fresh subagent that reads what its step names. Steps that don't need each other are built at the same time. Every subagent gathers its own context, so the run uses more tokens overall, and takes longer when most steps build on the one before. Mark it recommended when the projection is above 50%.
 
 Read the remaining read-list files unless the answer was **One subagent per step**.
 

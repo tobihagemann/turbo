@@ -109,10 +109,11 @@ Then call `update_plan` to mark this step completed and continue with the next s
 
 ### Structural Edit Examples
 
-Added or removed steps, new or removed design decisions, rewired dependencies between steps, changed acceptance criteria, changed the deployment's stated bounds, changed testing strategy.
+Added or removed steps, new or removed design decisions, rewired dependencies between steps, changed acceptance criteria, changed the deployment's stated bounds, changed testing strategy. A corrected **Builds on** line whose steps stay as they are counts as prose-only.
 
 ## Rules
 
 - Every step must run in every iteration. `$evaluate-findings` is a judgment gate that must run before `$apply-findings` touches the plan. Each step must invoke its designated skill by reading and following the installed skill instructions.
 - Re-invocations from Step 5 are full runs with fresh task tracking and complete skill invocations.
+- Keep the **Builds on** lines current in a plan whose steps carry them. When an edit adds, removes, or reorders Implementation Steps, or changes what one delivers or needs, update every affected line, step numbers included, and give an added step its own.
 - Besides the loop ledger and workflow-state bookkeeping under `.turbo/`, the plan file is the only file that should change.

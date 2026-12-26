@@ -24,12 +24,12 @@ claude/                   # Claude Code edition and plugin root (canonical Claud
 ├── ADDITIONS.md          # Turbo rules the mod injects into every session
 └── SKILL-CONVENTIONS.md
 codex/                    # Codex edition and plugin root (parallel tree; hooks/ holds the session and prompt hooks)
-tests/                    # Tests for scripts both editions ship, outside both plugin roots
+tests/                    # Tests for scripts that skills ship, outside both plugin roots
 ```
 
 Each skill is self-contained. Skills compose other skills to any depth via `/skill-name` invocations. The key distinction is between analysis skills (return structured findings without acting) and workflow skills (compose analysis skills and act on results).
 
-After editing `checkout-snapshot.sh`, keep its four copies (polish-code and evaluate-findings, both editions) identical and run `bash tests/checkout-snapshot-harness.sh`.
+After editing `checkout-snapshot.sh`, keep its four copies (polish-code and evaluate-findings, both editions) identical and run `bash tests/checkout-snapshot-harness.sh`. After editing `step-copy.sh`, run `bash tests/step-copy-harness.sh`.
 
 After editing the plugin mod, run `claude plugin validate claude` and `claude plugin test claude`. The test kit asserts the drawn tree and lays nothing out, so check a change to wrapping, alignment, or spacing in a live session before handing it over. When the edit changes what users see, update `docs/claude-code-mod.md` and re-capture the affected `assets/mod-*.svg` as `assets/CLAUDE.md` describes.
 
