@@ -29,6 +29,8 @@ Treat the returned items as raw evidence for the scan below.
 
 ## Step 2: Scan for Lessons
 
+Count as the user's words only what the user typed or answered. A reminder or notice the harness injects is not theirs, even when it reads like a request and repeats.
+
 Scan the full conversation with this priority:
 
 1. **Corrections** — Where the user interrupted, said "no", "actually", "stop", "not like that", redirected, reverted a change, picked a variant other than the one Codex proposed, or manually fixed something Codex did wrong, including a value the user changed in a file Codex wrote. After a run of nudges toward one target, the lesson is where the user settled, not each step. Highest-value lessons.
