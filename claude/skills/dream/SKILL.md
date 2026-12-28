@@ -64,6 +64,8 @@ When the sandbox denies a deletion, re-run it via the Bash tool (`dangerouslyDis
 
 **Skip** when every remaining statement is in conflict with the project, or none remains.
 
+**Before running it, check for a context signal.** Call the `mcp__turbo__context-level` tool: a reading of 30% or less remaining is one. A request from the user to compact, arriving since the session last compacted, is the other. When the reading is 30% or less and the user has not asked to compact, use `AskUserQuestion` to ask whether to compact first: "Handoff, then compact", marked recommended, or keep going in this session. On "Handoff, then compact", or when the user asked to compact, run the `/handoff` skill, or, when this session already wrote a handoff, edit that file. Have it carry each remaining statement with its note or `MEMORY.md` entry, its verdict, the evidence Step 2 gathered, and, for a conflict, the file it conflicts with, along with every change Step 3 made, the evidence for it, and what Step 3 left for Step 8. Point its next step at this step. Use `TaskUpdate` to set this step's task description to that same next step and leave the task in progress. Then call the `mcp__turbo__compact-and-continue` tool with the handoff's path. End the turn in place of the skill run, telling the user that the session compacts and continues on its own, and that if it does not, they should run `/compact` and then reply "continue".
+
 Run the `/route-lessons` skill with each statement in every note, and in every entry `MEMORY.md` holds in full, as a candidate lesson: its note or entry as its origin, and the evidence Step 2 gathered for it. Leave out each statement in conflict with the project; Step 8 reports it for the user to settle.
 
 ## Step 5: Remove Moved Statements
@@ -91,13 +93,12 @@ Leave every other passage as it stands.
 
 Output a numbered table of the marked passages with the file, the passage's opening words, its shape, the edit, and the words it removes from the file, or, for a replaced import, the words that no longer load at startup.
 
-Then use `AskUserQuestion`, one question per passage, in number order, filling each call to its four-question limit:
+When the table marks no passage, continue with Step 7. Otherwise use `AskUserQuestion` to ask one question for the whole table. Give the number of passages, the files they are in, and the words the edits remove in total, and say that a typed answer can name the numbers to keep:
 
-- **Header** — `#<number>`
-- **Question** — the file, the passage's opening words, and what is wrong with it in plain words, ending with "Apply or keep?"
-- **Options** — **Apply (Recommended)** with the edit and that word count in its description, then **Keep** with what keeping costs in its description
+- **Apply all (Recommended)** — make every edit in the table
+- **Keep all** — leave the instruction files as they are, with what that costs
 
-After each call, make the edits the user chose to apply. Before editing a file git does not track, output the passage's full original text. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that passage again when apply or keep is still open. When a write is refused, carry it into Step 8.
+Make the edits the answer approves; an answer that only names numbers to keep approves all the others. Before an edit cuts or rewrites text in a file git does not track, output the original of that text. Before moving a passage unchanged out of such a file, copy the file to the session scratchpad directory. After the move, confirm against that copy that every line of the passage is in its new place, and add back each line that is missing. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask again about the passages still open. When a write is refused, carry it into Step 8.
 
 ## Step 7: Clean Up `.turbo/`
 
@@ -111,7 +112,7 @@ Recommend deleting or keeping each entry by its kind:
 - **A plan or a prototype**, finished ones and a legacy `plan.md` included — keep
 - **A standing document**, one fixed name that a skill replaces on each run — keep
 - **A handoff, or a file that tracks one execution**, named `<label>-<tag>`, such as a ledger under `loops/` — keep
-- **Findings saved to be worked through**, such as an exported security scan, as opposed to a standing document or the output a review run left behind — check each against the current code; delete when all are fixed, naming in the question what fixed each, and keep otherwise, naming in the table those still open
+- **Findings saved to be worked through**, such as an exported security scan, as opposed to a standing document or the output a review run left behind — check each against the current code; delete when all are fixed, naming in the table what fixed each, and keep otherwise, naming there those still open
 - **A file that only carried text to a command**, named by a random tag or by the identifier of what it carried — delete when it was last modified before today
 - **A capture or scratch directory** — delete when its newest file predates the last commit to what it shows
 - **Anything else**, including an entry whose purpose you cannot tell — keep
@@ -120,13 +121,12 @@ Where a directory holds items with different recommendations, list the ones reco
 
 Output a numbered table of the entries with size, the date of the newest file, what each holds, and the recommendation.
 
-Then use `AskUserQuestion`, one question per entry recommended for deletion, in number order, filling each call to its four-question limit:
+When the table recommends no deletion, continue with Step 8. Otherwise use `AskUserQuestion` to ask one question for all entries recommended for deletion. Name each entry with its number, what it holds, and why it can go, give the space they free in total, and say that a typed answer can name the numbers to keep:
 
-- **Header** — `#<number>`
-- **Question** — the entry's name, what it holds, its size and age, ending with "Delete or keep?"
-- **Options** — **Delete (Recommended)** with the reason in its description, then **Keep** with what keeping costs in its description
+- **Delete all (Recommended)** — delete every entry named
+- **Keep all** — leave `.turbo/` as it is
 
-After each call, delete the entries the user chose to delete. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask about that entry again when delete or keep is still open. When a deletion is refused, carry it into Step 8.
+Delete the entries the answer approves; an answer that only names numbers to keep approves all the others. When an answer asks a question or gives an instruction in place of a choice, act on it, then ask again about the entries still open. When a deletion is refused, carry it into Step 8.
 
 ## Step 8: Report
 
