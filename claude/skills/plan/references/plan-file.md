@@ -14,6 +14,8 @@ Use `TaskCreate` to create a task for each phase:
 
 ## Phase 1: Run `/refine-plan` Skill
 
+**Before running it, check for a context signal.** Call the `mcp__turbo__context-level` tool: a reading of 30% or less remaining is one. A request from the user to compact, arriving since the session last compacted, is the other. When the reading is 30% or less and the user has not asked to compact, use `AskUserQuestion` to ask whether to compact before the plan review: "Handoff, then compact", marked recommended, or keep going in this session. On "Handoff, then compact", or when the user asked to compact, run the `/handoff` skill, or, when this session already wrote a handoff, edit that file. Point its next step at running `/refine-plan` with the plan path, followed by the remaining phases of this file, naming this file's absolute path, and have it carry any instruction to implement the plan in a worktree. Use `TaskUpdate` to set this phase's task description to that same next step and leave the task in progress. Then call the `mcp__turbo__compact-and-continue` tool with the handoff's path. End the turn in place of the skill run, telling the user that the session compacts and continues on its own, and that if it does not, they should run `/compact` and then reply "continue".
+
 Run the `/refine-plan` skill with the plan path `/draft-plan` reported.
 
 ## Phase 2: Run `/self-improve` Skill
