@@ -10,7 +10,7 @@
 #     "reviews":           [ { author, authorType, submittedAt, hasBody } ],  # the 100 latest submitted
 #     "unresolvedThreads": [ { author, lastAuthor, path } ],  # among the 100 latest threads;
 #                                                             # author and path of the first comment
-#     "issueComments":     [ { author, createdAt } ],   # the 100 latest
+#     "issueComments":     [ { author, createdAt, updatedAt } ],   # the 100 latest
 #     "checks":            [ { name, app, state, title } ]
 #   }
 #
@@ -56,7 +56,7 @@ query($owner: String!, $repo: String!, $pr: Int!) {
           last: comments(last: 1) { nodes { author { login } } }
         }
       }
-      comments(last: 100) { nodes { author { login } createdAt } }
+      comments(last: 100) { nodes { author { login } createdAt updatedAt } }
       commits(last: 1) {
         nodes {
           commit {
@@ -99,7 +99,7 @@ gh api graphql -f query="$query" -f owner="$owner" -f repo="$repo" -F pr="$pr" -
                                | { author: .first.nodes[0].author.login,
                                    lastAuthor: .last.nodes[0].author.login,
                                    path: .first.nodes[0].path } ],
-          issueComments: [ $pr.comments.nodes[] | { author: .author.login, createdAt } ],
+          issueComments: [ $pr.comments.nodes[] | { author: .author.login, createdAt, updatedAt } ],
           # A cancelled or stale run never produced a result, so it counts as failing.
           # A required commit status that has not reported yet arrives as EXPECTED.
           checks: (
