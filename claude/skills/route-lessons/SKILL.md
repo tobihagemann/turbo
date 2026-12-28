@@ -128,7 +128,13 @@ Output a table as text before making any changes:
 
 For each lesson, show: concise summary, exact target file/skill, and whether it's an append, update-in-place, or new creation. When a lesson's origin is a file, start its action with `move from <file>` when Step 7 would mark the lesson moved once its write lands, and with `from <file>` otherwise. When a lesson carries a reason the user did not state, show that reason in its row, marked *inferred*, so the approval covers it. When a lesson moves from auto memory into a file that lives in the repo, read it as someone reading the repo would. Flag in its row any content the user may want to keep private, such as remarks about people, the project's reputation, or its relationship to another project, and name keeping it in auto memory as the alternative. For Auto memory, name the resolved project-memory target so the approval covers the durable write at that path. Turbo skill lessons show `Handoff to Turbo checkout` as the action when `checkout` is set, and `Propose upstream` otherwise, naming the Auto memory target that receives the lesson if the user declines to propose it.
 
-Then use `AskUserQuestion` with these options: **Approve** or **Reject**. When the answer approves the plan but keeps flagged lessons in auto memory, apply the rest and report those lessons in Step 7 as kept where they are.
+Then, in the same message as the table, use `AskUserQuestion` with these options: **Approve** or **Reject**. When the answer approves the plan but keeps flagged lessons in auto memory, apply the rest and report those lessons in Step 7 as kept where they are.
+
+**Ask together with shipping.** When running the `/ship` skill is the next task once this skill and the skill that ran it are done, put this question into that skill's first question instead of asking it alone:
+
+1. In the same message as the table, mark that task in progress and start `/ship` as that task's one run. Count the files the plan writes in this repository as changes to ship, and leave them out of the shipping skills' staged-diff checks until they are written.
+2. Add **Approve** or **Reject** to the `AskUserQuestion` call of the first question `/ship` or the shipping skill it selects asks. When shipping reaches its first commit, or ends, without having asked anything, ask it alone at that point.
+3. After the answer, whatever it said about shipping, carry out Steps 6 and 7. Stage the files they changed in this repository that git does not ignore, drop from the shipping scope each file that was not written and each group that leaves empty, then continue the shipping run where it stopped.
 
 ## Step 6: Execute
 
