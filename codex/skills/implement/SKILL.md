@@ -35,7 +35,7 @@ If unsure, do not load.
 
 Apply the change described by the current context — the user request, a prior skill's task description, or an improvement entry. Keep the edit scoped to what the context describes.
 
-When the fix changes how a value is constructed, grep for every other site that constructs it and fix the ones carrying the same defect; treat these siblings as part of the same change. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
+When the change fixes a defect, name the pattern that causes it before editing, such as how a value is constructed. Search for every other site with that pattern and fix the ones carrying the same defect; treat these siblings as part of the same change. When some of them call for a different fix, run the `$backlog` skill once with all of those. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
 
 ## Step 4: Run Verification
 
