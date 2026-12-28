@@ -17,7 +17,7 @@ At the start, use `update_plan` to track each phase, restating any remaining ste
 
 ## Step 1: Verify the Groups and Choose a Shipping Path
 
-Use the approved, ordered groups and their dependencies from the conversation. Before either handoff below, use `update_plan` to close all three tasks for this split invocation as handed off, preserving any parent tasks. The router owns the remaining shipping work.
+Use the approved, ordered groups and their dependencies from the conversation. Before any handoff in this step, use `update_plan` to close all three tasks for this split invocation as handed off, preserving any parent tasks. The router owns the remaining shipping work.
 
 If the user invoked this skill directly without approved groups, hand off to the `$ship` skill with their split request and return its outcome. It owns grouping and calls this skill with the approved plan.
 
@@ -31,7 +31,9 @@ Detect the repository state:
 
 Sample the prevailing workflow from recent default-branch history (`git log --first-parent origin/<default-branch> -n 30 --pretty=%s`): judge whether changes mostly land through pull requests (merge-PR commits or `(#N)`-suffixed squash commits) or are committed directly to the default branch. When the sample holds both kinds and PR-landed commits do not dominate, the history is mixed. When the sample shows only direct commits, run `gh pr list --state merged --base <default-branch> --limit 10`: merged pull requests make the history mixed.
 
-Output a one-line summary of the detected state as text. Then use `request_user_input` to choose how to ship the groups:
+Ask the question below in every run. Arguments another skill passed, an earlier approval to push, and the wording of a close-out option the user picked do not answer it. Take a path as chosen without asking only when the user named it for this change in their own words, those words fit exactly one of the options below, and the user chose the split themselves. Then output as text what that option's description would have said. When the user named a path and only the split is open, ask with that path recommended.
+
+Output a one-line summary of the detected state as text. Then use `request_user_input` to choose how to ship the groups. Name the groups in the question and say that answering "ship together" ships them as one unit; on that answer, hand off to the `$ship-together` skill with the whole scope. Offer these options:
 
 - **Separate branches and PRs** — one branch and PR per group (Step 2)
 - **Commit groups into one PR** — one commit per group on one branch, then push and open a single PR; say "update the PR" when the current branch has an open PR, and on the default branch create a feature branch first (Step 3)
@@ -41,7 +43,7 @@ Name **Commit each group only** in the question as available through a freeform 
 
 On a branch other than the default branch that has no upstream, in a direct-commit or mixed history, offer **Commit each group and push to `<default-branch>`** in place of **Commit each group and push**: one commit per group on the current branch, rebased onto `origin/<default-branch>` and pushed to `<default-branch>` (Step 3). When `git log --oneline origin/<default-branch>..HEAD` lists commits already on the branch, name them in its description as landing too. Outside a linked worktree (where `git rev-parse --git-dir` and `--git-common-dir` name the same directory), say in its description that the checkout then switches to `<default-branch>` and the branch is deleted. Name pushing the branch itself in the question as available through a freeform answer, and take an answer asking for it as **Commit each group and push**.
 
-Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs, or one PR when each group builds on the one before and they ship as one feature; a direct-commit history recommends committing each group and pushing. In a mixed history, mark no option recommended, and give in the one-line summary the sample's counts of PR-landed and direct commits, or, when the sample held only direct commits, the number of merged pull requests `gh pr list` found.
+Recommend the option that fits this repo by listing it first and labeling it `(Recommended)`: a PR-based history recommends separate branches and PRs, or one PR when each group builds on the one before and they ship as one feature; a direct-commit history recommends committing each group and pushing. When the change touches what a CI job checks, that job runs on pull requests, and this machine cannot run its checks, such as a changed workflow file or tests of another operating system's behavior, name the job in the question and recommend an option that opens or updates a PR whatever the history, since it runs the job before the change reaches `<default-branch>`. Otherwise, in a mixed history, recommend committing each group and pushing when that push reaches `<default-branch>`, this session closed the change out, its checks covered the change's risks, and no independent review read the whole change. A review of only later edits or fixes is not one. Mark no option recommended when any of these does not hold. In a mixed history, also give in the one-line summary the sample's counts of PR-landed and direct commits, or, when the sample held only direct commits, the number of merged pull requests `gh pr list` found.
 
 If the user declines (gives a free-form answer that names no shipping path, or asks to abort), leave the changes staged and do not commit.
 

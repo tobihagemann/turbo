@@ -19,9 +19,9 @@ Read `git status --short` and `git diff --cached`. Include relevant unstaged edi
 
 Group changes by what someone can understand, test, and revert together. A feature and its tests can form one unit across several directories.
 
-For one cohesive unit, briefly identify it and select `/ship-together`. Honor an explicit choice to ship together or an already approved split.
+For one cohesive unit, briefly identify it and select `/ship-together`.
 
-For several units, propose an ordered list with each group's purpose, files, any shared-file hunks, and dependencies. Use `AskUserQuestion` to offer **Split up** and **Ship together**, putting the recommended choice first. When the grouping is uncertain or costly to reverse, also offer **Get a second opinion**. On that choice, run the `/consult-codex` skill on the proposed grouping, then settle the choice with the user. Leave the route pending until the user chooses.
+For several units, output an ordered list with each group's purpose, files, any shared-file hunks, and dependencies. Honor an explicit choice to ship together or to split up, or an already approved split. Without one, decide whether to split them up or ship them together. Go on with that choice without asking, and treat the groups of a split as approved: the selected shipping skill names them in its question and takes the other choice as an answer. When the grouping is uncertain or costly to reverse, use `AskUserQuestion` instead to offer **Split up**, **Ship together**, and **Get a second opinion**, putting the stronger of the first two first. On **Get a second opinion**, run the `/consult-codex` skill on the proposed grouping, then settle the choice with the user. Leave the route pending until the user chooses.
 
 ## Step 2: Prepare an Approved Split
 
@@ -29,7 +29,7 @@ For a split only, compare the full staged diff with the approved groups, includi
 
 ## Step 3: Run the Selected Shipping Skill
 
-- **Ship together** — run the `/ship-together` skill with the identified scope.
+- **Ship together** — run the `/ship-together` skill with the identified scope, and with the ordered group list when Step 1 chose to keep several units together.
 - **Split up** — run the `/split-and-ship` skill with the approved, ordered group list.
 
 The selected skill owns the commit, push, branch, and PR decisions. Carry its outcome forward, including any pending PR or unshipped group.
