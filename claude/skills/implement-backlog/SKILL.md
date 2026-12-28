@@ -47,7 +47,7 @@ Improvements drift: files get renamed, code gets refactored, issues get fixed as
 
 Before validating, note the root of the checkout whose code this step reads (`git rev-parse --show-toplevel`). When that checkout has the default branch checked out (resolve it with `gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'`), run `git -C <root> fetch` and fast-forward that branch to its upstream with `git -C <root> merge --ff-only @{upstream}`. Read each command's full output and exit status, unfiltered. Note `git -C <root> status --porcelain --untracked-files=all` before the fast-forward and compare after a failed one: a fast-forward that fails partway through writing the working tree leaves HEAD and the index where they were and keeps the files it already wrote. Return each path the comparison adds that matches the upstream commit's copy or is absent there, with `git -C <root> checkout -- <paths>` for tracked ones and by deleting new untracked ones. Leave any path that does not match, and report the failure, its cause, the restore, and each path left. When a sandbox denial caused the failure, re-run the fast-forward with the sandbox disabled. When any of these commands still fails, report it and validate the checkout as it stands. Then note its commit (`git -C <root> rev-parse --short HEAD`). The **path check** for a commit and a set of repo-relative paths passes when `git -C <root> diff --quiet <commit> -- <paths>` exits 0 and `git -C <root> ls-files --others --exclude-standard -- <paths>` prints nothing.
 
-For each entry carrying a **Validated** line, run the path check with its recorded commit and paths, and run each command nested under it from that root. When the path check passes and every command prints its recorded output, whatever its exit status, classify the entry with its recorded verdict and skip the rest of this step for it. Otherwise, including when a command cannot run or cannot reach its source, or when it reads a source outside the repo and would print its recorded output on a failed read too, validate the entry in full.
+For each entry carrying a **Validated** line, run the path check with its recorded commit and paths, and run each command nested under it from that root. When the path check passes and every command prints its recorded output, whatever its exit status, classify the entry with its recorded verdict and skip the rest of this step for it. When every command prints its recorded output and the path check fails only because its `git diff` exits 1, check the entry against that diff: read `git -C <root> diff <commit> -- <paths>`, once for all entries that share a commit, re-judge the claims it touches as Validate directs, and keep the recorded verdict for the rest. When the diff rewrites the code the entry is about, validate the entry in full. In every other case, including when git cannot resolve the recorded commit, when a command cannot run or cannot reach its source, or when it reads a source outside the repo and would print its recorded output on a failed read too, validate the entry in full.
 
 ### Validate
 
@@ -89,7 +89,7 @@ Output the backlog status as text first, grouped by type and status. Include eac
 ```
 ## Backlog Status
 
-Reused earlier validations: N of M entries carrying a Validated line
+Reused earlier validations: N of M entries carrying a Validated line, K more checked against a diff
 
 ### Active (N)
 Categories: refactor (N), performance (N), testing (N), docs (N)
@@ -149,7 +149,7 @@ When the user picked checks, apply the answers to the unclear items first, then 
 
 Rewrite in `.turbo/backlog.md` each Active or Deferred entry whose path, scope, count, consequence, or Type Step 2 corrected, changing only the fields the correction touches, and write the Type Step 2 inferred into each Active entry that lacked one. When that changes an entry's summary, update each **Paired with** line in its counterpart entries that names the old title.
 
-Record the validation on each Active or Deferred entry that Step 2 validated in full, after its **Noted** line, replacing any **Validated** line it carries together with the command lines nested under it:
+Record the validation on each Active or Deferred entry that Step 2 validated in full or checked against a diff, after its **Noted** line, replacing any **Validated** line it carries together with the command lines nested under it. For an entry checked against a diff, keep the recorded paths and commands the kept claims rest on, and add what the re-judging read:
 
 ```markdown
 - **Validated**: <YYYY-MM-DD>, <Active | Deferred> at `<commit>`: `<path>`, `<path>`
