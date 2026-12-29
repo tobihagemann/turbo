@@ -155,6 +155,6 @@ Carry each verdict into the Verdict column exactly as assessed, Escalate include
 
 For disputed findings, add a callout below the table showing both perspectives. For each finding, indicate scope in the Issue column (e.g., "Pre-existing:" prefix).
 
-Add no prose summary of the verdicts, by area or by verdict, and no question about the Escalate verdicts. Make the `update_plan` call below in the same message as the table.
+Add no prose summary of the verdicts, by area or by verdict, and no question about the Escalate verdicts. Print the table and any callouts first, then make the `update_plan` call below in the same message, so the message ends in a tool call. When you already marked this step completed before the table, repeat that call after it.
 
 Then call `update_plan` to mark this step completed and continue with the next step of the active workflow.

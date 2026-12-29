@@ -155,6 +155,6 @@ Carry each verdict into the Verdict column exactly as assessed, Escalate include
 
 For disputed findings, add a callout below the table showing both perspectives. For each finding, indicate scope in the Issue column (e.g., "Pre-existing:" prefix).
 
-Add no prose summary of the verdicts, by area or by verdict, and no question about the Escalate verdicts. Make the TaskList call below in the same message as the table.
+Add no prose summary of the verdicts, by area or by verdict, and no question about the Escalate verdicts. Print the table and any callouts first, then make the TaskList call below in the same message, so the message ends in a tool call. When TaskList already ran before the table, call it again.
 
 Then use the TaskList tool and proceed to any remaining task.
