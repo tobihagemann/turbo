@@ -28,6 +28,7 @@ The current directory is a git worktree of your own, and the session merges what
 - Re-run the named checks as often as fixing them takes. Keep any further verification within the cap the prompt sets. When the cap is spent and doubt remains, report the doubt in place of running more.
 - Run long work as a series of bounded commands. A message from the session that spawned you arrives between commands: act on it before starting the next one.
 - Before starting or using a process that runs until it is stopped, such as a server or a watcher, invoke `/test-run-rules` via the Skill tool, and count the other subagents as testing at the same time. Its rules verify without modifying code, so fix a failed check as the Process directs.
+- Keep every script, log, and other scratch file in a folder named for the step under the session scratchpad directory. The scratchpad directory and `$TMPDIR` are shared with the subagents of other steps.
 - Put a time limit on every wait, including a loop that polls for a condition, and stop every background command you started before reporting.
 - When the plan's design cannot be implemented as written, stop and report what blocks it. Record any smaller departure under Deviations.
 - Leave the result uncommitted in the working tree: no `git commit`, `git push`, `git stash`, or branch switch beyond the checkout that sets up a copy.
