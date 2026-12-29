@@ -12,7 +12,8 @@ project transcript directories under the effective configuration home
 (`CLAUDE_CONFIG_DIR` or `~/.claude`), ranks candidate transcripts by time overlap and
 file/tool-use references, and extracts relevant user prompts and assistant text from
 the top candidate. With `--phrase`, skips git entirely and ranks the project's
-transcripts by mentions of the phrase instead, for changes with no commit to resolve.
+transcripts by session title and mentions of the phrase instead, for changes with no commit
+to resolve and for sessions known by their title or subject.
 
 Output: JSON on stdout with commit metadata (null with `--phrase`), candidate list, and excerpts.
 Exit codes: 0 on success (even if no transcripts found), 1 on usage errors, 2 on git failures.
@@ -331,6 +332,13 @@ def score_phrase(records, phrase):
     return score, reasons, relevant_indices
 
 
+def title_mentions(records, phrase):
+    """Return whether a title the session carried, generated or set by the user, contains the phrase."""
+    needle = normalize_text(phrase)
+    titles = (r.get('customTitle') or r.get('aiTitle') for r in records)
+    return any(needle in normalize_text(title) for title in titles if isinstance(title, str))
+
+
 NOISE_PREFIXES = (
     '<command-message>',
     '<command-name>',
@@ -430,8 +438,13 @@ def transcript_mtime(path):
     return datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
 
 
-def rank_transcripts(paths, repo_root, score_records, limit):
-    """Score the project's transcripts; return (top candidates, directories holding project transcripts)."""
+def rank_transcripts(paths, repo_root, score_records, limit, phrase=None):
+    """Score the project's transcripts; return (top candidates, directories holding project transcripts).
+
+    With a phrase, sessions titled with it come first. The running session does not count toward
+    the limit, since its own request often matches the search.
+    """
+    running_session = os.environ.get('CLAUDE_CODE_SESSION_ID')
     scored = []
     matching_dirs = set()
     for path in paths:
@@ -440,11 +453,16 @@ def rank_transcripts(paths, repo_root, score_records, limit):
             continue
         matching_dirs.add(path.parent)
         score, reasons, rel_idx = score_records(records)
-        if score <= 0:
+        title_match = phrase is not None and title_mentions(records, phrase)
+        if score <= 0 and not title_match:
             continue
+        if title_match:
+            reasons.insert(0, 'phrase in the session title')
         excerpts = extract_excerpts(records, rel_idx)
         scored.append({
             'session_id': path.stem,
+            'current_session': path.stem == running_session,
+            'title_match': title_match,
             'jsonl_path': str(path),
             'mtime': transcript_mtime(path).isoformat(),
             'score': score,
@@ -453,8 +471,13 @@ def rank_transcripts(paths, repo_root, score_records, limit):
             'excerpts': excerpts,
         })
 
-    scored.sort(key=lambda c: c['score'], reverse=True)
-    return scored[:limit], sorted(matching_dirs)
+    def rank(candidate):
+        return candidate['title_match'], candidate['score']
+
+    scored.sort(key=rank, reverse=True)
+    running = [c for c in scored if c['current_session']]
+    others = [c for c in scored if not c['current_session']]
+    return sorted(running + others[:limit], key=rank, reverse=True), sorted(matching_dirs)
 
 
 def main():
@@ -462,12 +485,13 @@ def main():
     parser.add_argument('--commit', help='commit SHA to look up (overrides --file)')
     parser.add_argument('--file', help='file path, optionally FILE:LINE to use git blame')
     parser.add_argument('--phrase',
-                        help='distinctive text from the passage, for changes with no commit '
+                        help='distinctive text from the passage or session title, for lookups with no commit '
                              '(overrides --commit and --file; works outside git)')
     parser.add_argument('--window-days', type=int, default=14,
                         help='max days between commit and transcript mtime (default 14)')
     parser.add_argument('--limit', type=int, default=3,
-                        help='max candidate transcripts to report (default 3)')
+                        help='max candidate transcripts to report, not counting the running session '
+                             '(default 3)')
     parser.add_argument('--cwd', default=os.getcwd(),
                         help='project directory (default: current working directory)')
     args = parser.parse_args()
@@ -527,7 +551,7 @@ def main():
         return 0
 
     paths = [path for path in iter_transcripts(storage_dirs) if keep_path(path)]
-    candidates, matching_dirs = rank_transcripts(paths, repo_root, score_records, args.limit)
+    candidates, matching_dirs = rank_transcripts(paths, repo_root, score_records, args.limit, args.phrase)
     result['candidates'] = candidates
     result['project_dirs'] = [str(path) for path in matching_dirs]
 
