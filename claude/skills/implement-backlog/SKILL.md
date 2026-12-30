@@ -136,7 +136,7 @@ Then check the active entries outside the recommended working set for **parallel
 
 ### Confirm via AskUserQuestion
 
-Use `AskUserQuestion` to confirm. Combine into the same prompt:
+Print the backlog status and everything the sections above add to it first, then use `AskUserQuestion` to confirm in the same message, so the message ends in a tool call. Combine into the same prompt:
 
 1. Confirm the recommended working set or pick one of the named alternatives — include only when a working set was recommended. When parallel sets exist, add an option that runs the recommended working set here and each parallel set in an extra session, naming how many extra sessions that takes. List that option first and label it `(Recommended)`, with the plain recommended working set following it without that marker, and drop the weakest alternative when the options would exceed four.
 2. Whether to remove stale entries — include only when stale entries exist

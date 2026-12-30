@@ -129,7 +129,7 @@ State the recommendation as: lane + concrete working set (specific entries or a 
 
 ### Confirm with the User
 
-Use `request_user_input` to confirm. Combine into the same prompt:
+Print the backlog status and everything the sections above add to it first, then use `request_user_input` to confirm in the same message. Combine into the same prompt:
 
 1. Confirm the recommended working set or pick one of the named alternatives — include only when a working set was recommended
 2. Whether to remove stale entries — include only when stale entries exist
