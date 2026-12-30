@@ -50,7 +50,7 @@ Take the step's result with `step-copy.sh snapshot`. For a step with a copy, pas
 
 For a step with a copy, first confirm that its subagent started from the commit its prompt named. It did not when `git merge-base --is-ancestor <commit> <result>` fails, or when it ended without a report and `git worktree list` no longer shows the copy, since an unchanged one is removed on its own. Then the copy holds nothing to keep: remove what is left of it, and spawn the subagent again with the same commit to start from.
 
-Review `git diff <base> <result>` against the plan. For a step that ran alone because a copy cannot hold its work, also review the files its report names directly, since a snapshot leaves them out.
+Review `git diff <base> <result>` against the plan. When the step breaks a rule the plan states for the whole change, hold the result to that rule, unless the user chose the step's version, and tell the user where the result departs from the step. For a step that ran alone because a copy cannot hold its work, also review the files its report names directly, since a snapshot leaves them out.
 
 ### Settle What Is Open
 
@@ -59,7 +59,7 @@ Review `git diff <base> <result>` against the plan. For a step that ran alone be
   - **The step has a copy that is not merged:** hand the work on before the merge, so half a step never reaches this checkout. Spawn the new subagent with a copy, name the first result as the commit to start from, review `git diff <first result> <new result>`, and merge the new result against the step's original base.
   - **The step is merged:** start the new subagent like a new step, from a fresh snapshot.
   - **The step ran alone, or a copy cannot hold what is left:** merge the copy if there is one, then start the new subagent like a new step that runs alone.
-- Take a block or a deviation that changes what the plan delivers to the user with `AskUserQuestion`, and carry out the answer through one of the two routes above. When that question turns on how a surface looks or an interaction behaves, and an answer in prose would leave the user guessing, add a **Prototype it first** option and hold the concrete options to three so the question stays within the four-option limit. It runs the `/prototype` skill on that unknown, then asks the question again with the prototype in hand.
+- Take a block or a deviation that changes what the plan delivers, or a reported conflict between the step and a rule the plan states for the whole change, to the user with `AskUserQuestion`, and carry out the answer through one of the two routes above. When that question turns on how a surface looks or an interaction behaves, and an answer in prose would leave the user guessing, add a **Prototype it first** option and hold the concrete options to three so the question stays within the four-option limit. It runs the `/prototype` skill on that unknown, then asks the question again with the prototype in hand.
 - Carry a gap that a later Implementation Step's work closes into that step: name it in that step's prompt, and confirm it closed when reviewing what that step changed. When that step has already started, take one of the first two routes.
 
 ### Merge the Copy

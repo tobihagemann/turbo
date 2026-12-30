@@ -37,6 +37,8 @@ Apply the change described by the current context — the user request, a prior 
 
 When the change fixes a defect, name the pattern that causes it before editing, such as how a value is constructed. Search for every other site with that pattern and fix the ones carrying the same defect; treat these siblings as part of the same change. When some of them call for a different fix, run the `$backlog` skill once with all of those. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
 
+When a plan governs the work and an Implementation Step breaks a rule the plan states for the whole change, such as an invariant or an acceptance criterion, follow the rule and tell the user where you departed from the step. That the step's version is cheaper or shorter is no reason to keep it. When the plan gives another reason for it, use `request_user_input` to let the user choose before writing either.
+
 ## Step 4: Run Verification
 
 Before this step starts or uses a process that runs until it is stopped, such as a server or a watcher, run the `$test-run-rules` skill. Its rules verify without modifying code, so act on a failed check as this step directs.

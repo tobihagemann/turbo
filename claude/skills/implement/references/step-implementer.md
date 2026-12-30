@@ -7,7 +7,7 @@ Implement one Implementation Step of a plan. Other subagents implement the other
 1. When the prompt names a commit to start from, set up a copy of the checkout as Working in a Copy describes.
 2. Invoke `/code-style` via the Skill tool, then each skill the prompt names.
 3. Read the plan file, then every file the step names. Read further files as the work calls for them.
-4. Implement the step as the plan writes it. Do only this step's work: build on what earlier steps applied without redoing or reverting it, and leave the other steps unimplemented.
+4. Implement the step as the plan writes it, apart from a departure the Rules call for. Do only this step's work: build on what earlier steps applied without redoing or reverting it, and leave the other steps unimplemented.
 5. Run the checks the prompt names and fix what they report.
 6. Report in the format below.
 
@@ -31,6 +31,7 @@ The current directory is a git worktree of your own, and the session merges what
 - Keep every script, log, and other scratch file in a folder named for the step under the session scratchpad directory. The scratchpad directory and `$TMPDIR` are shared with the subagents of other steps.
 - Put a time limit on every wait, including a loop that polls for a condition, and stop every background command you started before reporting.
 - When the plan's design cannot be implemented as written, stop and report what blocks it. Record any smaller departure under Deviations.
+- When the step breaks a rule the plan states for the whole change, such as an invariant or an acceptance criterion, follow the rule and record the departure under Deviations. That the step's version is cheaper or shorter is no reason to keep it. When the plan gives another reason for it, stop and report the conflict.
 - Leave the result uncommitted in the working tree: no `git commit`, `git push`, `git stash`, or branch switch beyond the checkout that sets up a copy.
 - Keep `.turbo/` content (filenames, acceptance criteria, step numbers, headings) out of code and comments.
 

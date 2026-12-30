@@ -35,6 +35,8 @@ If unsure, do not load.
 
 When you make the change here and it fixes a defect, name the pattern that causes it before editing, such as how a value is constructed. Search for every other site with that pattern and fix the ones carrying the same defect; treat these siblings as part of the same change. When some of them call for a different fix, run the `/backlog` skill once with all of those. If the scope balloons beyond what the context specified, stop and confirm scope before continuing.
 
+When you make the change here and an Implementation Step breaks a rule the plan states for the whole change, such as an invariant or an acceptance criterion, follow the rule and tell the user where you departed from the step. That the step's version is cheaper or shorter is no reason to keep it. When the plan gives another reason for it, use `AskUserQuestion` to let the user choose before writing either.
+
 **When a plan governs the work and one subagent per step was settled on for it**, read `${CLAUDE_SKILL_DIR}/references/step-dispatch.md` and follow it, including when this session resumes the step after a compaction. The script it calls `step-copy.sh` runs as `bash ${CLAUDE_SKILL_DIR}/scripts/step-copy.sh`, and the guidelines it calls `step-implementer.md` are at `${CLAUDE_SKILL_DIR}/references/step-implementer.md`.
 
 ## Step 4: Run Verification
