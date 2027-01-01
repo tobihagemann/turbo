@@ -35,6 +35,8 @@ State the chosen path before continuing.
 
 Run `git status --short` to see uncommitted changes in the working tree.
 
+Count as the user's words only what the user typed or answered. A reminder or notice the harness injects is not theirs, even when it reads like a request and repeats. Leave a rule that comes from one out of the handoff: the next session receives its own.
+
 Survey the conversation context for:
 
 - **Current task**: what is being worked on, in one or two sentences
