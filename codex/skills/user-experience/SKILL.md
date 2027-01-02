@@ -28,6 +28,7 @@ Translate the need into the right solution rather than the first one that comes 
 - Check whether an indicator or notice the change adds repeats what an existing surface already tells the user, and prefer relying on that surface.
 - Prefer the path that removes work for the user over one that adds configuration or choices.
 - When the change sets a default, prefer the most likely case over an empty or cautious value, and make it correctable in one step. Keep the empty or cautious value only where a wrong guess would do harm before anyone corrects it.
+- When the change replaces something people already use, such as a screen, a flow, or the library behind one, keep a behavior because it serves the user's goal, not because it exists today, and weigh what people would have to relearn. While the change is still being shaped, first operate today's software the way they do, when it can be run, and note where it works against that goal.
 - Watch for solving a builder's convenience at the user's expense.
 
 ## Flowing
