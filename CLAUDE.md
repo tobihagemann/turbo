@@ -35,7 +35,7 @@ After editing `checkout-snapshot.sh`, keep its four copies (polish-code and eval
 
 After editing the plugin mod, run `claude plugin validate claude` and `claude plugin test claude`. The test kit asserts the drawn tree and lays nothing out, so check a change to wrapping, alignment, or spacing in a live session before handing it over. When the edit changes what users see, update `docs/claude-code-mod.md` and re-capture the affected `assets/mod-*.svg` as `assets/terminal-captures.md` describes.
 
-`/smoke-test`, `/create-test-plan`, and `/exploratory-test` share one testing domain. An execution rule (launching and driving the running app, and cleaning up after it) goes into `/test-run-rules` alone, which both test-running skills load. A scenario-design rule (what a test covers and what counts as a pass) that lands in `/smoke-test` also goes into `/create-test-plan`.
+`/smoke-test`, `/create-test-plan`, and `/exploratory-test` share one testing domain. An execution rule (launching and driving the running app, and cleaning up after it) goes into `/test-run-rules` alone, which both test-running skills and `/assess-performance` load. A scenario-design rule (what a test covers and what counts as a pass) that lands in `/smoke-test` also goes into `/create-test-plan`.
 
 Before creating, editing, or reviewing a skill, its conventions, or text the plugin mod shows the user, read `claude/SKILL-CONVENTIONS.md`. For the Codex edition, read `codex/SKILL-CONVENTIONS.md`.
 

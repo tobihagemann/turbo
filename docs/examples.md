@@ -47,6 +47,10 @@ tests are failing in the auth module, can you please /turbo:investigate?
 # Finding where build, test, and CI time goes
 CI keeps getting slower, /turbo:assess-development-speed
 
+# Finding what makes the app slow
+/turbo:assess-performance  ← pick the hot paths to measure from a list
+/turbo:assess-performance of search with 100x the data
+
 # Working through the backlog
 /turbo:triage-backlog  ← decide which entries to drop
 /turbo:implement-backlog  ← dedicated session

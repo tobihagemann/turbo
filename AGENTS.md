@@ -29,7 +29,7 @@ Each skill is self-contained. Skills compose other skills to any depth via `$ski
 
 In every file here, write a placeholder in angle brackets, such as `<project-name>`, in place of a realistic name, and keep personal and project-specific details out of examples. Skill descriptions use square brackets.
 
-`$smoke-test`, `$create-test-plan`, and `$exploratory-test` share one testing domain. An execution rule (launching and driving the running app, and cleaning up after it) goes into `$test-run-rules` alone, which both test-running skills load. A scenario-design rule (what a test covers and what counts as a pass) that lands in `$smoke-test` also goes into `$create-test-plan`.
+`$smoke-test`, `$create-test-plan`, and `$exploratory-test` share one testing domain. An execution rule (launching and driving the running app, and cleaning up after it) goes into `$test-run-rules` alone, which both test-running skills and `$assess-performance` load. A scenario-design rule (what a test covers and what counts as a pass) that lands in `$smoke-test` also goes into `$create-test-plan`.
 
 After editing `checkout-snapshot.sh`, keep its four copies (polish-code and evaluate-findings, both editions) identical and run `bash tests/checkout-snapshot-harness.sh`. After editing `step-copy.sh`, run `bash tests/step-copy-harness.sh`.
 
